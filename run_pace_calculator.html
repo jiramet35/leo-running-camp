@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run Pace Calculator</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#667085;--line:#e5e9f0;--accent:#1769e0;--soft:#edf4ff;--green:#13845b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:960px;margin:32px auto;padding:0 16px}.head{margin-bottom:22px}.head h1{font-size:clamp(25px,4vw,34px);margin:0 0 5px}.head p{margin:0;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px;box-shadow:0 5px 20px #182b4a08}
+h2{font-size:18px;margin:0 0 16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field label{display:block;font-weight:650;font-size:14px;margin-bottom:6px}
+input,select{width:100%;border:1px solid #cfd6e2;border-radius:10px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:3px solid #1769e022;border-color:var(--accent)}
+.hint{font-size:12px;color:var(--muted);margin-top:5px}.modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.mode{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fff;cursor:pointer;font:inherit}
+.mode.active{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+button.primary{border:0;background:var(--accent);color:white;padding:12px 20px;border-radius:11px;font:inherit;font-weight:700;cursor:pointer}
+button.primary:hover{filter:brightness(.95)}.actions{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.result{background:#101c32;color:white;border-radius:16px;padding:20px;margin-top:16px;display:none}
+.result.show{display:block}.result .label{color:#b9c7df;font-size:13px}.big{font-size:clamp(32px,6vw,48px);font-weight:800;letter-spacing:-1px;line-height:1.2;margin:4px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#ffffff12;border-radius:11px;padding:12px}.stat strong{display:block;font-size:19px}.stat span{font-size:12px;color:#c4d0e3}
+.error{color:#b42318;font-size:13px;margin-top:10px;min-height:20px}
+.split-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.split-card{background:#ffffff12;border-radius:12px;padding:13px}.split-card strong{font-size:22px;display:block}
+.pace-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.pace-item{background:#f5f7fb;border:1px solid var(--line);padding:9px 10px;border-radius:9px;display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.pace-item input{width:88px;padding:7px 8px;text-align:center}
+#kmFields{max-height:440px;overflow:auto;padding:2px}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+@media(max-width:650px){.grid,.stats{grid-template-columns:1fr}.pace-list{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:17px}.wrap{margin:20px auto}.split-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head"><h1>🏃 Run Pace Calculator</h1><p>คำนวณเพซ วางแผน Split และกำหนดเพซรายกิโลเมตร</p></header>
+
+  <section class="panel">
+    <h2>ตั้งค่าระยะวิ่ง</h2>
+    <div class="grid">
+      <div class="field"><label for="distance">ระยะทาง</label>
+        <select id="distance">
+          <option value="5">5K</option><option value="10">10K</option>
+          <option value="21.0975">Half Marathon (21.0975K)</option>
+          <option value="42.195">Marathon (42.195K)</option>
+          <option value="custom">Custom distance</option>
+        </select>
+      </div>
+      <div class="field" id="customWrap" hidden><label for="customDistance">ระยะทาง (กิโลเมตร)</label><input id="customDistance" type="number" min="0.1" max="300" step="0.1" value="15"><div class="hint">รองรับระยะทศนิยม เช่น 15.5K</div></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>เลือกรูปแบบการคำนวณ</h2>
+    <div class="modes">
+      <button class="mode active" data-mode="average">1. เพซเฉลี่ย</button>
+      <button class="mode" data-mode="split">2. Negative / Positive Split</button>
+      <button class="mode" data-mode="perkm">3. กำหนดเพซราย KM</button>
+    </div>
+
+    <div id="averagePanel">
+      <div class="grid">
+        <div class="field"><label for="finishTime">เวลาเป้าหมาย (HH:MM:SS หรือ MM:SS)</label><input id="finishTime" value="01:45:00" placeholder="เช่น 01:45:00"></div>
+      </div>
+      <div class="hint">กรอกเวลาที่ต้องการจบ โปรแกรมจะคำนวณเพซเฉลี่ยต่อกิโลเมตร</div>
+    </div>
+
+    <div id="splitPanel" hidden>
+      <div class="grid">
+        <div class="field"><label for="splitTime">เวลาเป้าหมาย (HH:MM:SS หรือ MM:SS)</label><input id="splitTime" value="01:45:00" placeholder="เช่น 01:45:00"></div>
+        <div class="field"><label for="splitType">รูปแบบ Split</label><select id="splitType"><option value="negative">Negative Split (ครึ่งหลังเร็วกว่า)</option><option value="positive">Positive Split (ครึ่งหลังช้ากว่า)</option></select></div>
+        <div class="field"><label for="splitDiff">ความต่างเพซระหว่างสองช่วง (วินาที/KM)</label><input id="splitDiff" type="number" min="0" max="300" value="10"></div>
+      </div>
+      <div class="hint">คำนวณเพซสองช่วงโดยรักษาเวลาเข้าเส้นชัยตามเป้าหมาย แบ่งระยะเป็นครึ่งแรกและครึ่งหลัง</div>
+    </div>
+
+    <div id="perkmPanel" hidden>
+      <p class="hint" style="margin:0 0 10px">กรอกเพซรูปแบบ MM:SS ในแต่ละกิโลเมตร (กิโลเมตรสุดท้ายอาจเป็นระยะเศษ เช่น 0.5K)</p>
+      <div id="kmFields" class="pace-list"></div>
+      <div class="actions"><button type="button" id="fillPaces" class="mode">ใส่เพซเดียวกันทุก KM</button><input id="defaultPace" style="max-width:110px" value="05:00" aria-label="เพซเริ่มต้น"></div>
+    </div>
+
+    <div class="actions"><button class="primary" id="calculate">คำนวณ Pace</button><button class="mode" id="reset">ล้างผลลัพธ์</button></div>
+    <div class="error" id="error" role="alert"></div>
+    <div class="result" id="result" aria-live="polite">
+      <div class="label">AVERAGE PACE</div><div class="big" id="avgPace">--:-- /km</div>
+      <div class="stats">
+        <div class="stat"><span>ระยะทาง</span><strong id="outDistance">--</strong></div>
+        <div class="stat"><span>เวลารวม</span><strong id="outTime">--</strong></div>
+        <div class="stat"><span>เพซเฉลี่ย</span><strong id="outPace">--</strong></div>
+      </div>
+      <div id="splitOutput"></div>
+    </div>
+  </section>
+  <p class="note">หมายเหตุ: Half Marathon ใช้ระยะ 21.0975K และ Marathon ใช้ระยะ 42.195K การคำนวณเป็นค่าประมาณตามระยะที่กำหนด</p>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let mode = 'average';
+  const distance = () => $('distance').value === 'custom' ? Number($('customDistance').value) : Number($('distance').value);
+  const fmt = sec => {
+    sec = Math.max(0, Math.round(sec));
+    const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60;
+    return h ? `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}` : `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  };
+  const parseTime = value => {
+    const parts = value.trim().split(':').map(Number);
+    if (parts.some(n => !Number.isFinite(n) || n < 0 || !Number.isInteger(n))) return NaN;
+    if (parts.length === 2 && parts[1] < 60) return parts[0]*60+parts[1];
+    if (parts.length === 3 && parts[1] < 60 && parts[2] < 60) return parts[0]*3600+parts[1]*60+parts[2];
+    return NaN;
+  };
+  const paceText = sec => `${fmt(sec)} /km`;
+  const segments = d => {
+    const whole = Math.floor(d + 1e-9), rem = d-whole, arr = Array(whole).fill(1);
+    if (rem > 1e-6) arr.push(rem);
+    return arr;
+  };
+  function renderKmFields() {
+    const d = distance();
+    if (!Number.isFinite(d) || d <= 0 || d > 300) return;
+    const old = [...$('kmFields').querySelectorAll('input')].map(x=>x.value);
+    const segs = segments(d);
+    $('kmFields').innerHTML = '';
+    segs.forEach((len,i) => {
+      const item = document.createElement('label'); item.className='pace-item';
+      const name = document.createElement('span'); name.textContent = len < 1 ? `KM ${i+1} (${len.toFixed(3)}K)` : `KM ${i+1}`;
+      const input = document.createElement('input'); input.value = old[i] || $('defaultPace').value || '05:00'; input.placeholder='05:00'; input.setAttribute('aria-label',`เพซกิโลเมตรที่ ${i+1}`);
+      item.append(name,input); $('kmFields').append(item);
+    });
+  }
+  function showMode(next) {
+    mode=next;
+    document.querySelectorAll('.mode[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+    $('averagePanel').hidden=mode!=='average'; $('splitPanel').hidden=mode!=='split'; $('perkmPanel').hidden=mode!=='perkm';
+    $('error').textContent=''; $('result').classList.remove('show');
+    if(mode==='perkm') renderKmFields();
+  }
+  $('distance').addEventListener('change',()=>{
+    $('customWrap').hidden=$('distance').value!=='custom';
+    if(mode==='perkm') renderKmFields();
+    $('result').classList.remove('show');
+  });
+  $('customDistance').addEventListener('input',()=>{if(mode==='perkm')renderKmFields();});
+  document.querySelectorAll('.mode[data-mode]').forEach(b=>b.addEventListener('click',()=>showMode(b.dataset.mode)));
+  $('fillPaces').addEventListener('click',()=>{$('kmFields').querySelectorAll('input').forEach(x=>x.value=$('defaultPace').value);});
+  function output(total,d,extra='') {
+    const avg=total/d;
+    $('avgPace').textContent=paceText(avg); $('outDistance').textContent=`${d.toFixed(3).replace(/0+$/,'').replace(/\.$/,'')} KM`;
+    $('outTime').textContent=fmt(total); $('outPace').textContent=fmt(avg);
+    $('splitOutput').innerHTML=extra; $('result').classList.add('show');
+  }
+  $('calculate').addEventListener('click',()=>{
+    $('error').textContent=''; $('result').classList.remove('show');
+    const d=distance();
+    if(!Number.isFinite(d)||d<=0||d>300){$('error').textContent='กรุณาระบุระยะทางให้ถูกต้อง (0.1–300 KM)';return;}
+    if(mode==='average'){
+      const total=parseTime($('finishTime').value);
+      if(!Number.isFinite(total)||total<=0){$('error').textContent='กรุณากรอกเวลาเป้าหมายให้ถูกต้อง เช่น 01:45:00';return;}
+      output(total,d);
+    } else if(mode==='split'){
+      const total=parseTime($('splitTime').value), diff=Number($('splitDiff').value);
+      if(!Number.isFinite(total)||total<=0||!Number.isFinite(diff)||diff<0||diff>300){$('error').textContent='กรุณาตรวจสอบเวลาเป้าหมายและความต่างเพซ';return;}
+      const first=d/2, second=d-first, avg=total/d, neg=$('splitType').value==='negative';
+      const firstP=avg+(neg?1:-1)*diff*second/d;
+      const secondP=avg-(neg?1:-1)*diff*first/d;
+      if(firstP<=0||secondP<=0){$('error').textContent='ความต่างเพซสูงเกินไปเมื่อเทียบกับเวลาเป้าหมาย';return;}
+      const firstTime=first*firstP, secondTime=second*secondP;
+      const title=neg?'Negative Split':'Positive Split';
+      const extra=`<div class="split-grid"><div class="split-card"><span class="label">ครึ่งแรก (${first.toFixed(3)}K)</span><strong>${fmt(firstP)} /km</strong><span class="label">เวลา ${fmt(firstTime)}</span></div><div class="split-card"><span class="label">ครึ่งหลัง (${second.toFixed(3)}K)</span><strong>${fmt(secondP)} /km</strong><span class="label">เวลา ${fmt(secondTime)}</span></div></div><p class="label" style="margin:12px 0 0">${title} · ต่างกัน ${fmt(diff)} นาที? ${diff} วินาที/KM</p>`;
+      output(total,d,extra);
+    } else {
+      const inputs=[...$('kmFields').querySelectorAll('input')], segs=segments(d);
+      let total=0;
+      for(let i=0;i<inputs.length;i++){
+        const p=parseTime(inputs[i].value);
+        if(!Number.isFinite(p)||p<=0){$('error').textContent=`กรุณากรอกเพซ KM ${i+1} ให้ถูกต้องในรูปแบบ MM:SS`;inputs[i].focus();return;}
+        total+=p*segs[i];
+      }
+      output(total,d,`<p class="label" style="margin:14px 0 0">คำนวณจากเพซรายกิโลเมตรทั้งหมด ${inputs.length} ช่วง (รวมระยะเศษถ้ามี)</p>`);
+    }
+  });
+  $('reset').addEventListener('click',()=>{$('result').classList.remove('show');$('error').textContent='';$('splitOutput').innerHTML='';});
+  renderKmFields();
+})();
+</script>
+</body>
+</html>
