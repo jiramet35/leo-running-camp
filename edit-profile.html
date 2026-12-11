@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.json">
+<title>แก้ไขโปรไฟล์ • Leo Running Camp</title>
+<link rel="stylesheet" href="theme.css">
+<script src="app-utils.js"></script>
+<style>
+  .profile-form-card {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .avatar-section {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #eff6ff 0%, #f8fbff 100%);
+    border: 1.5px solid var(--blue-100);
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .avatar-preview {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--blue-500);
+    background: #ffffff;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);
+    flex-shrink: 0;
+  }
+
+  .avatar-controls {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .avatar-controls h3 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--blue-900);
+  }
+
+  .avatar-controls p {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .avatar-controls input[type="file"] {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: #ffffff;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .form-section-title {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--blue-700);
+    margin: 22px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .actions-row {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 12px;
+    margin-top: 26px;
+  }
+
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    backdrop-filter: blur(6px);
+  }
+
+  .spinner {
+    width: 52px;
+    height: 52px;
+    border: 5px solid rgba(191, 219, 254, 0.35);
+    border-top: 5px solid #38bdf8;
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+
+  .loading-text {
+    margin-top: 14px;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  @keyframes spin {
+    100% { transform: rotate(360deg); }
+  }
+
+  @media (max-width: 600px) {
+    .form-grid,
+    .actions-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<nav class="app-navbar">
+  <div class="app-navbar-inner">
+    <a href="athlete-dashboard.html" class="brand">
+      <div class="brand-icon">🏃</div>
+      <div class="brand-text">
+        Leo Running Camp
+        <span>Edit Profile</span>
+      </div>
+    </a>
+    <div class="nav-actions">
+      <a href="athlete-dashboard.html" class="nav-link">← กลับหน้า Dashboard</a>
+      <a href="vdot-training-paces.html" class="nav-link">🎯 VDOT & Threshold</a>
+      <a href="run_pace_calculator.html" class="nav-link">⏱️ Pace Calculator</a>
+    </div>
+  </div>
+</nav>
+
+<main class="page-wrap">
+  <div class="card profile-form-card">
+    <div class="card-title-row">
+      <div>
+        <h2 class="section-title">⚙️ แก้ไขข้อมูลส่วนตัว & สถิติ PB</h2>
+        <p class="section-subtitle">อัปเดตรูปโปรไฟล์ น้ำหนัก ส่วนสูง และสถิติ Personal Best ล่าสุดของคุณ</p>
+      </div>
+    </div>
+
+    <div class="avatar-section">
+      <img
+        id="avatarPreview"
+        class="avatar-preview"
+        src="https://res.cloudinary.com/den5wregs/image/upload/v1777972398/avatar_6858562_rukcrr.png"
+        alt="รูปโปรไฟล์"
+      >
+      <div class="avatar-controls">
+        <h3>📸 รูปโปรไฟล์นักกีฬา</h3>
+        <p>รองรับไฟล์ JPG, PNG, WEBP ขนาดไม่เกิน 2MB (จะแสดงบนหน้า Coach Dashboard ด้วย)</p>
+        <input type="file" id="avatarInput" accept="image/*">
+      </div>
+    </div>
+
+    <div class="form-section-title">👤 ข้อมูลส่วนตัว</div>
+    <div class="form-grid">
+      <div class="field">
+        <label class="field-label" for="name">ชื่อ *</label>
+        <input type="text" id="name" placeholder="ชื่อจริง">
+      </div>
+      <div class="field">
+        <label class="field-label" for="lastname">นามสกุล *</label>
+        <input type="text" id="lastname" placeholder="นามสกุล">
+      </div>
+      <div class="field">
+        <label class="field-label" for="nickname">ชื่อเล่น *</label>
+        <input type="text" id="nickname" placeholder="ชื่อเล่น">
+      </div>
+      <div class="field">
+        <label class="field-label" for="birthdate">วันเกิด</label>
+        <input type="date" id="birthdate">
+      </div>
+      <div class="field">
+        <label class="field-label" for="weight">น้ำหนัก (kg)</label>
+        <input type="number" id="weight" step="0.1" placeholder="เช่น 62.5">
+      </div>
+      <div class="field">
+        <label class="field-label" for="height">ส่วนสูง (cm)</label>
+        <input type="number" id="height" placeholder="เช่น 172">
+      </div>
+    </div>
+
+    <div class="form-section-title">🏅 สถิติ Personal Best (PB)</div>
+    <div class="form-grid">
+      <div class="field">
+        <label class="field-label" for="pb5k">PB 5K</label>
+        <input type="text" id="pb5k" placeholder="เช่น 24:30">
+      </div>
+      <div class="field">
+        <label class="field-label" for="pb10k">PB 10K</label>
+        <input type="text" id="pb10k" placeholder="เช่น 52:00">
+      </div>
+      <div class="field">
+        <label class="field-label" for="pb21k">PB 21K (Half Marathon)</label>
+        <input type="text" id="pb21k" placeholder="เช่น 1:58:00">
+      </div>
+      <div class="field">
+        <label class="field-label" for="pb42k">PB 42K (Full Marathon)</label>
+        <input type="text" id="pb42k" placeholder="เช่น 4:15:00">
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <a href="athlete-dashboard.html" class="btn-outline-blue">ยกเลิก</a>
+      <button class="btn-primary-blue" onclick="saveProfile()">💾 บันทึกการเปลี่ยนแปลง</button>
+    </div>
+  </div>
+</main>
+
+<div id="loadingOverlay" class="loading-overlay" style="display:none;">
+  <div class="spinner"></div>
+  <div class="loading-text">กำลังบันทึกข้อมูลโปรไฟล์...</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const CLOUD_NAME = "den5wregs";
+const UPLOAD_PRESET = "leo-running-camp-hw";
+const DEFAULT_AVATAR = "https://res.cloudinary.com/den5wregs/image/upload/v1777972398/avatar_6858562_rukcrr.png";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDQ73R5g8CQyC76nKW9rPCCTwHm8ZRJaQw",
+  authDomain: "leo-running-camp.firebaseapp.com",
+  projectId: "leo-running-camp",
+  storageBucket: "leo-running-camp.firebasestorage.app",
+  messagingSenderId: "145488848267",
+  appId: "1:145488848267:web:e8daabea6061c818fb7b8e",
+  measurementId: "G-5FCB6D998V"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let currentAvatarUrl = "";
+
+const avatarInput = document.getElementById("avatarInput");
+const avatarPreview = document.getElementById("avatarPreview");
+
+avatarInput.addEventListener("change", () => {
+  const file = avatarInput.files[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    showToast("กรุณาเลือกไฟล์รูปภาพเท่านั้น", "warning");
+    avatarInput.value = "";
+    return;
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    showToast("ไฟล์รูปต้องมีขนาดไม่เกิน 2MB", "warning");
+    avatarInput.value = "";
+    return;
+  }
+  avatarPreview.src = URL.createObjectURL(file);
+});
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    location.href = "index.html";
+    return;
+  }
+  currentUser = user;
+
+  const snap = await getDoc(doc(db, "users", user.uid));
+  if (!snap.exists()) return;
+  const u = snap.data();
+
+  document.getElementById("name").value = u.athlete_name || "";
+  document.getElementById("lastname").value = u.athlete_last_name || "";
+  document.getElementById("nickname").value = u.athlete_nick_name || "";
+  document.getElementById("birthdate").value = u.birthdate || "";
+  document.getElementById("weight").value = u.weight ?? "";
+  document.getElementById("height").value = u.height ?? "";
+
+  document.getElementById("pb5k").value = u.pb?.["5k"] && u.pb["5k"] !== "-" ? u.pb["5k"] : "";
+  document.getElementById("pb10k").value = u.pb?.["10k"] && u.pb["10k"] !== "-" ? u.pb["10k"] : "";
+  document.getElementById("pb21k").value = u.pb?.["21k"] && u.pb["21k"] !== "-" ? u.pb["21k"] : "";
+  document.getElementById("pb42k").value = u.pb?.["42k"] && u.pb["42k"] !== "-" ? u.pb["42k"] : "";
+
+  currentAvatarUrl = u.athlete_img || "";
+  avatarPreview.src = currentAvatarUrl || DEFAULT_AVATAR;
+});
+
+window.saveProfile = async function () {
+  if (!currentUser) return;
+
+  const name = document.getElementById("name").value.trim();
+  const lastname = document.getElementById("lastname").value.trim();
+  const nickname = document.getElementById("nickname").value.trim();
+  const birthdate = document.getElementById("birthdate").value;
+  const weight = document.getElementById("weight").value;
+  const height = document.getElementById("height").value;
+
+  if (!name || !lastname || !nickname) {
+    showToast("กรุณากรอกชื่อ นามสกุล และชื่อเล่นให้ครบ", "warning");
+    return;
+  }
+
+  const overlay = document.getElementById("loadingOverlay");
+  overlay.style.display = "flex";
+
+  try {
+    let finalAvatar = currentAvatarUrl;
+    const file = avatarInput.files[0];
+
+    if (file) {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", UPLOAD_PRESET);
+
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
+        method: "POST",
+        body: formData
+      });
+      const data = await res.json();
+      if (!res.ok || !data.secure_url) {
+        throw new Error("อัปโหลดรูปโปรไฟล์ไม่สำเร็จ");
+      }
+      finalAvatar = data.secure_url;
+    }
+
+    const updatePayload = {
+      athlete_name: name,
+      athlete_last_name: lastname,
+      athlete_nick_name: nickname,
+      birthdate: birthdate || "",
+      weight: weight ? Number(weight) : 0,
+      height: height ? Number(height) : 0,
+      pb: {
+        "5k": document.getElementById("pb5k").value.trim() || "-",
+        "10k": document.getElementById("pb10k").value.trim() || "-",
+        "21k": document.getElementById("pb21k").value.trim() || "-",
+        "42k": document.getElementById("pb42k").value.trim() || "-"
+      },
+      updated_at: new Date()
+    };
+
+    if (finalAvatar) {
+      updatePayload.athlete_img = finalAvatar;
+    }
+
+    await updateDoc(doc(db, "users", currentUser.uid), updatePayload);
+    currentAvatarUrl = finalAvatar;
+
+    showToast("อัปเดตโปรไฟล์เรียบร้อยแล้ว 🎉", "success");
+    setTimeout(() => {
+      location.href = "athlete-dashboard.html";
+    }, 900);
+  } catch (err) {
+    console.error(err);
+    showToast(err.message || "เกิดข้อผิดพลาดในการบันทึก", "error");
+  } finally {
+    overlay.style.display = "none";
+  }
+};
+</script>
+
+</body>
+</html>

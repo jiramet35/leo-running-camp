@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.json">
+<title>VDOT & Threshold Training Paces • Leo Running Camp</title>
+<link rel="stylesheet" href="theme.css">
+<script src="app-utils.js"></script>
+<style>
+  .vdot-hero {
+    background: var(--grad-hero);
+    color: #ffffff;
+    border-radius: var(--radius-xl);
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .vdot-hero::after {
+    content: "";
+    position: absolute;
+    right: -45px;
+    top: -45px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .vdot-hero h1 {
+    margin: 0 0 6px;
+    font-size: clamp(22px, 3.6vw, 32px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .vdot-hero p {
+    margin: 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.88);
+    max-width: 720px;
+  }
+
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .hero-badge {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Mode Switcher */
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    background: var(--surface-muted);
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .mode-tab {
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 11px 14px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+  }
+
+  .mode-tab:hover {
+    color: var(--blue-600);
+    background: rgba(37, 99, 235, 0.06);
+  }
+
+  .mode-tab.active {
+    background: #ffffff;
+    border-color: var(--blue-200);
+    color: var(--blue-700);
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.12);
+  }
+
+  .input-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    align-items: end;
+  }
+
+  .input-grid.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .field-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 5px;
+  }
+
+  /* PB Quick Import Bar */
+  .pb-import-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--blue-50);
+    border: 1.5px solid var(--blue-200);
+    margin-bottom: 18px;
+  }
+
+  .pb-import-bar.show {
+    display: flex;
+  }
+
+  .pb-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pb-chip-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1.5px solid var(--blue-300);
+    background: #ffffff;
+    color: var(--blue-800);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .pb-chip-btn:hover {
+    background: var(--blue-600);
+    border-color: var(--blue-600);
+    color: #ffffff;
+  }
+
+  /* VDOT Slider Box */
+  .vdot-slider-box {
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .vdot-slider-num {
+    font-size: 38px;
+    font-weight: 800;
+    background: var(--grad-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    min-width: 96px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .vdot-slider-wrap {
+    flex: 1;
+    min-width: 220px;
+  }
+
+  .vdot-slider-wrap input[type="range"] {
+    width: 100%;
+    accent-color: var(--blue-600);
+    cursor: pointer;
+  }
+
+  .action-bar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .action-left {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .action-left .btn-primary-blue {
+    width: auto;
+    padding: 12px 26px;
+  }
+
+  .heat-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .heat-select select {
+    width: auto;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  /* VDOT Score Summary Banner */
+  .score-banner {
+    background: var(--grad-hero);
+    color: #ffffff;
+    border-radius: var(--radius-xl);
+    padding: 24px 26px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-lg);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .vdot-ring {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    border: 3px solid rgba(255, 255, 255, 0.65);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .vdot-ring span {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    opacity: 0.9;
+  }
+
+  .vdot-ring strong {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .score-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .score-metric {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+
+  .score-metric small {
+    display: block;
+    font-size: 11.5px;
+    color: rgba(219, 234, 254, 0.92);
+  }
+
+  .score-metric strong {
+    display: block;
+    font-size: 19px;
+    font-weight: 800;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .btn-copy-white {
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .btn-copy-white:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  /* Daniels 5 Zones Cards */
+  .zones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .zone-card {
+    background: var(--surface-muted);
+    border: 1.5px solid var(--border);
+    border-top: 5px solid var(--blue-600);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .zone-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    background: #ffffff;
+  }
+
+  .zone-card.z-easy { border-top-color: #10b981; }
+  .zone-card.z-marathon { border-top-color: #2563eb; }
+  .zone-card.z-threshold { border-top-color: #f97316; }
+  .zone-card.z-interval { border-top-color: #ef4444; }
+  .zone-card.z-rep { border-top-color: #7c3aed; }
+
+  .zone-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .zone-code {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--text-primary);
+  }
+
+  .zone-pct {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--blue-50);
+    color: var(--blue-800);
+    border: 1px solid var(--blue-100);
+  }
+
+  .zone-pace {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--blue-700);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zone-heat {
+    font-size: 12px;
+    font-weight: 700;
+    color: #c2410c;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    padding: 4px 8px;
+    border-radius: 8px;
+    display: inline-block;
+  }
+
+  .zone-desc {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .zone-purpose {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .data-table th {
+    background: var(--blue-50);
+    color: var(--blue-900);
+    font-weight: 700;
+    padding: 11px 12px;
+    text-align: left;
+    border-bottom: 1.5px solid var(--blue-200);
+    white-space: nowrap;
+  }
+
+  .data-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .data-table tr:hover td {
+    background: var(--surface-muted);
+  }
+
+  .data-table td strong {
+    color: var(--blue-800);
+  }
+
+  .two-col-section {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 18px;
+  }
+
+  .two-col-section .card {
+    margin-bottom: 0;
+  }
+
+  /* Theory Reference Accordion / Cards */
+  .theory-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .theory-box {
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .theory-box h4 {
+    margin: 0 0 6px;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--blue-900);
+  }
+
+  .theory-box p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 960px) {
+    .score-banner {
+      grid-template-columns: 1fr;
+      text-align: center;
+      justify-items: center;
+    }
+    .score-metrics {
+      width: 100%;
+    }
+    .two-col-section,
+    .theory-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .mode-tabs,
+    .input-grid,
+    .input-grid.two,
+    .score-metrics {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<nav class="app-navbar">
+  <div class="app-navbar-inner">
+    <a href="athlete-dashboard.html" class="brand">
+      <div class="brand-icon">🏃</div>
+      <div class="brand-text">
+        Leo Running Camp
+        <span>VDOT & Threshold Lab</span>
+      </div>
+    </a>
+    <div class="nav-actions">
+      <a href="athlete-dashboard.html" class="nav-link">🏠 Dashboard</a>
+      <a href="coach.html" class="nav-link">📋 Coach</a>
+      <a href="run_pace_calculator.html" class="nav-link">⏱️ Pace Calculator</a>
+      <a href="vdot-training-paces.html" class="nav-link active">🎯 VDOT & Threshold</a>
+    </div>
+  </div>
+</nav>
+
+<main class="page-wrap">
+
+  <header class="vdot-hero">
+    <h1>🎯 VDOT & Threshold Training Pace Calculator</h1>
+    <p>คำนวณความเร็วในการฝึกซ้อมอย่างแม่นยำตามหลักวิทยาศาสตร์การกีฬา อ้างอิง <b>Jack Daniels' Running Formula (VDOT / VDOT2)</b> และ <b>ทฤษฎี Lactate Threshold (LT2)</b> พร้อมตารางรอบสนามและเทียบเวลาแข่งทุกระยะ</p>
+    <div class="hero-badges">
+      <span class="hero-badge">📘 Daniels' 5 Zones (E • M • T • I • R)</span>
+      <span class="hero-badge">⚡ Lactate Threshold Zones</span>
+      <span class="hero-badge">🏟️ Track Splits (200m–1600m)</span>
+      <span class="hero-badge">🌡️ Heat Adjustment สำหรับอากาศไทย</span>
+    </div>
+  </header>
+
+  <!-- Input Panel -->
+  <section class="card">
+    <!-- Auto-populated PB import bar when user is logged in -->
+    <div class="pb-import-bar" id="pbImportBar">
+      <span style="font-size:13px; font-weight:700; color:var(--blue-900);">🏅 ดึงสถิติ PB จากโปรไฟล์ของคุณมาคำนวณทันที:</span>
+      <div class="pb-chips" id="pbImportChips"></div>
+    </div>
+
+    <div class="mode-tabs">
+      <button type="button" class="mode-tab active" data-mode="race">🏆 1. จากผลแข่ง / PB (VDOT)</button>
+      <button type="button" class="mode-tab" data-mode="threshold">⚡ 2. จาก Threshold Pace (LT2)</button>
+      <button type="button" class="mode-tab" data-mode="vdot">🎯 3. เลือกค่า VDOT โดยตรง (VDOT2)</button>
+    </div>
+
+    <!-- Mode 1: Race / PB -->
+    <div id="panelRace">
+      <div class="input-grid">
+        <div>
+          <label class="field-label" for="raceDist">ระยะแข่งอ้างอิง</label>
+          <select id="raceDist">
+            <option value="1500">1,500m</option>
+            <option value="3000">3K (3,000m)</option>
+            <option value="5000" selected>5K (5,000m)</option>
+            <option value="10000">10K (10,000m)</option>
+            <option value="15000">15K (15,000m)</option>
+            <option value="21097.5">Half Marathon (21.0975K)</option>
+            <option value="42195">Marathon (42.195K)</option>
+            <option value="custom">กำหนดระยะเอง (KM)</option>
+          </select>
+        </div>
+
+        <div id="customDistWrap" style="display:none;">
+          <label class="field-label" for="customDistKm">ระยะทาง (KM)</label>
+          <input type="number" id="customDistKm" min="0.8" max="100" step="0.1" value="12">
+        </div>
+
+        <div>
+          <label class="field-label" for="raceTime">เวลาที่ทำได้ (HH:MM:SS หรือ MM:SS)</label>
+          <input type="text" id="raceTime" value="22:30" placeholder="เช่น 22:30 หรือ 01:45:00">
+          <div class="field-hint">แนะนำใช้ผลแข่งล่าสุดไม่เกิน 2–3 เดือน</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mode 2: Threshold Pace (LT2) -->
+    <div id="panelThreshold" style="display:none;">
+      <div class="input-grid two">
+        <div>
+          <label class="field-label" for="ltPace">Threshold Pace / LT2 Pace (MM:SS /km)</label>
+          <input type="text" id="ltPace" value="04:35" placeholder="เช่น 04:35">
+          <div class="field-hint">เพซที่วิ่งคุมได้สูงสุด ~60 นาที หรือผลทดสอบ 30-Min Time Trial / ค่า LT จาก Garmin</div>
+        </div>
+        <div>
+          <label class="field-label" for="lthrInput">Threshold Heart Rate - LTHR (bpm, ไม่บังคับ)</label>
+          <input type="number" id="lthrInput" min="110" max="210" placeholder="เช่น 172 (เพื่อคำนวณ HR Zones)">
+          <div class="field-hint">ค่าหัวใจเฉลี่ย 20 นาทีสุดท้ายของ 30-Min Time Trial</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mode 3: Direct VDOT -->
+    <div id="panelVdot" style="display:none;">
+      <div class="vdot-slider-box">
+        <div class="vdot-slider-num" id="vdotSliderDisplay">45.0</div>
+        <div class="vdot-slider-wrap">
+          <label class="field-label" for="vdotSlider">เลื่อนปรับค่า VDOT (30 – 85)</label>
+          <input type="range" id="vdotSlider" min="30" max="85" step="0.5" value="45">
+          <div class="field-hint">VDOT 35 ≈ 5K 27:00 • VDOT 45 ≈ 5K 21:50 • VDOT 50 ≈ 5K 19:57 • VDOT 60 ≈ 5K 17:03</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <div class="action-left">
+        <button type="button" class="btn-primary-blue" id="btnCalc">⚡ คำนวณความเร็วซ้อม</button>
+        <label class="heat-select">
+          🌡️ อุณหภูมิสนามซ้อม:
+          <select id="tempAdjust">
+            <option value="0">อากาศเย็น / ปกติ (≤ 20°C)</option>
+            <option value="0.015">อุ่นเล็กน้อย (24–26°C • +1.5%)</option>
+            <option value="0.025">ร้อนแบบเช้าเมืองไทย (27–29°C • +2.5%)</option>
+            <option value="0.04">ร้อนจัด / แดดแรง (30–32°C • +4.0%)</option>
+            <option value="0.055">ร้อนมาก (33°C+ • +5.5%)</option>
+          </select>
+        </label>
+      </div>
+      <div id="calcError" style="color:#dc2626; font-size:13px; font-weight:700;"></div>
+    </div>
+  </section>
+
+  <!-- Result Section -->
+  <div id="resultsContainer">
+
+    <!-- Score Summary -->
+    <section class="score-banner">
+      <div class="vdot-ring">
+        <span>VDOT</span>
+        <strong id="outVdot">--</strong>
+      </div>
+      <div class="score-metrics">
+        <div class="score-metric">
+          <small>Threshold Pace (T / LT2)</small>
+          <strong id="outTPace">--:-- /km</strong>
+        </div>
+        <div class="score-metric">
+          <small>Easy Pace Range (E)</small>
+          <strong id="outEPace">--:-- /km</strong>
+        </div>
+        <div class="score-metric">
+          <small>VO2max / Interval (I)</small>
+          <strong id="outIPace">--:-- /km</strong>
+        </div>
+      </div>
+      <button type="button" class="btn-copy-white" onclick="copySummary()">📋 คัดลอกสรุปเพซ</button>
+    </section>
+
+    <!-- 1. Daniels' Running Formula 5 Training Zones -->
+    <section class="card">
+      <div class="card-title-row">
+        <div>
+          <h2 class="section-title">📘 โซนความเร็วซ้อมตาม Daniels' Running Formula (VDOT2)</h2>
+          <p class="section-subtitle">แบ่ง 5 ความเข้มข้นหลัก E / M / T / I / R เพื่อพัฒนาทุกระบบพลังงานอย่างสมดุล</p>
+        </div>
+      </div>
+      <div class="zones-grid" id="danielsZonesGrid"></div>
+    </section>
+
+    <!-- 2. Threshold Theory Zones (LT2) -->
+    <section class="card">
+      <div class="card-title-row">
+        <div>
+          <h2 class="section-title">⚡ โซนฝึกซ้อมตามทฤษฎี Lactate Threshold (LT2 & Sub-Threshold)</h2>
+          <p class="section-subtitle">คำนวณจาก % ของความเร็ว Threshold (vLT) พร้อม Heart Rate Zones (เมื่อกรอก LTHR)</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>โซน (Threshold Model)</th>
+              <th>% ความเร็ว LT</th>
+              <th>เพซปกติ (/km)</th>
+              <th id="thHeatCol" style="display:none;">เพซปรับอากาศร้อน</th>
+              <th id="thHrCol" style="display:none;">Heart Rate (bpm)</th>
+              <th>เป้าหมายทางสรีรวิทยา & ตัวอย่างคอร์ท</th>
+            </tr>
+          </thead>
+          <tbody id="thresholdTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Track Splits + Equivalent Race Performances -->
+    <section class="two-col-section" style="margin-bottom:20px;">
+      <div class="card">
+        <div class="card-title-row">
+          <div>
+            <h2 class="section-title">🏟️ ตารางเวลาลงคอร์ทสนาม (Track Splits)</h2>
+            <p class="section-subtitle">เวลาต่อระยะ 200m – 1600m สำหรับโซน T / I / R (VDOT2)</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>โซน</th>
+                <th>200m</th>
+                <th>400m</th>
+                <th>800m</th>
+                <th>1000m</th>
+                <th>1200m</th>
+                <th>1600m</th>
+              </tr>
+            </thead>
+            <tbody id="trackSplitsBody"></tbody>
+          </table>
+        </div>
+        <div class="field-hint" style="margin-top:12px;">
+          💡 <b>หลักเวลาพักของ Daniels:</b> <b>T (Cruise)</b> พัก 1 นาทีต่อการวิ่ง 5 นาที • <b>I (VO2max)</b> วิ่ง 3–5 นาที พักจ็อก 50–90% ของเวลาวิ่ง • <b>R (Speed)</b> พักฟื้นเต็มที่ 2–3 เท่าของเวลาวิ่ง
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <div>
+            <h2 class="section-title">🏅 เทียบเวลาแข่งทุกระยะ (Equivalent Races)</h2>
+            <p class="section-subtitle">คาดการณ์เวลาเข้าเส้นชัยที่ระดับความฟิต VDOT เท่ากัน</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ระยะแข่ง</th>
+                <th>เวลาคาดการณ์</th>
+                <th>เพซเฉลี่ย (/km)</th>
+              </tr>
+            </thead>
+            <tbody id="equivRacesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Theory Overview -->
+    <section class="card">
+      <h2 class="section-title">📚 สรุปแนวคิดทฤษฎีอ้างอิง</h2>
+      <div class="theory-grid">
+        <div class="theory-box">
+          <h4>📘 Daniels' Running Formula</h4>
+          <p>พัฒนาโดย Dr. Jack Daniels แบ่งการซ้อมเป็น 5 ระบบ (E, M, T, I, R) โดยเน้นหลัก <b>"ได้ประโยชน์สูงสุดจากการซ้อมที่ไม่หนักเกินความจำเป็น"</b> เพื่อลดอาการบาดเจ็บและเพิ่มความฟิตอย่างยั่งยืน</p>
+        </div>
+        <div class="theory-box">
+          <h4>🎯 ค่า VDOT (VDOT2)</h4>
+          <p>ดัชนีวัดศักยภาพการวิ่งที่รวม <b>VO2max + Running Economy</b> เข้าด้วยกัน คำนวณจากสมการ Gilbert-Daniels ทำให้ใช้ผลแข่งจริงระยะเดียวมาวางแผนเพซซ้อมและเทียบเวลาแข่งระยะอื่นได้แม่นยำ</p>
+        </div>
+        <div class="theory-box">
+          <h4>⚡ ทฤษฎี Lactate Threshold (LT2)</h4>
+          <p>จุดความเร็วสูงสุดที่ร่างกายยังเคลียร์กรดแลคติกได้ทัน (ประมาณเพซที่วิ่งได้ต่อเนื่อง ~60 นาที) การซ้อมช่วง <b>Sub-Threshold / Cruise Intervals</b> ช่วยขยับเพดานความเร็วระยะ 10K–Marathon ได้ดีที่สุด</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDQ73R5g8CQyC76nKW9rPCCTwHm8ZRJaQw",
+  authDomain: "leo-running-camp.firebaseapp.com",
+  projectId: "leo-running-camp",
+  storageBucket: "leo-running-camp.firebasestorage.app",
+  messagingSenderId: "145488848267",
+  appId: "1:145488848267:web:e8daabea6061c818fb7b8e",
+  measurementId: "G-5FCB6D998V"
+};
+
+// Optional Firebase PB auto-loader (works smoothly even if logged out)
+try {
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) return;
+    try {
+      const snap = await getDoc(doc(db, "users", user.uid));
+      if (!snap.exists()) return;
+      const pb = snap.data()?.pb || {};
+      const entries = [
+        { label: "5K", dist: 5000, time: pb["5k"] },
+        { label: "10K", dist: 10000, time: pb["10k"] },
+        { label: "21K", dist: 21097.5, time: pb["21k"] },
+        { label: "42K", dist: 42195, time: pb["42k"] }
+      ].filter(x => x.time && x.time !== "-" && x.time.includes(":"));
+
+      if (entries.length > 0) {
+        const bar = document.getElementById("pbImportBar");
+        const chips = document.getElementById("pbImportChips");
+        chips.innerHTML = entries.map(e =>
+          `<button type="button" class="pb-chip-btn" data-dist="${e.dist}" data-time="${e.time}">
+            🏅 ${e.label} (${e.time})
+          </button>`
+        ).join("");
+        bar.classList.add("show");
+
+        chips.querySelectorAll(".pb-chip-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            switchMode("race");
+            document.getElementById("raceDist").value = btn.dataset.dist;
+            document.getElementById("customDistWrap").style.display = "none";
+            document.getElementById("raceTime").value = btn.dataset.time;
+            calculateAll();
+            showToast(`คำนวณจาก PB ${btn.textContent.trim()} แล้ว 🎯`, "success");
+          });
+        });
+      }
+    } catch (e) {
+      console.warn("PB load skipped:", e);
+    }
+  });
+} catch (e) {
+  console.warn("Firebase init skipped:", e);
+}
+
+// ====================================================
+// 🔬 JACK DANIELS / GILBERT VDOT EQUATIONS
+// ====================================================
+// Oxygen cost VO2 (ml/kg/min) for velocity v (m/min)
+function vo2FromVelocity(v) {
+  return -4.60 + 0.182258 * v + 0.000104 * v * v;
+}
+
+// Exact inverse: velocity (m/min) for target VO2
+function velocityFromVo2(vo2) {
+  const a = 0.000104;
+  const b = 0.182258;
+  const c = -(vo2 + 4.60);
+  return (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a);
+}
+
+// Fraction of VO2max sustainable for duration t (minutes)
+function pctVo2Max(tMin) {
+  return 0.8 + 0.1894393 * Math.exp(-0.012778 * tMin) + 0.2989558 * Math.exp(-0.1932605 * tMin);
+}
+
+// VDOT from distance (meters) and time (minutes)
+function calcVdot(distMeters, timeMinutes) {
+  const v = distMeters / timeMinutes;
+  return vo2FromVelocity(v) / pctVo2Max(timeMinutes);
+}
+
+// Predict race time (minutes) for distance (meters) at given VDOT using binary search
+function predictTimeForVdot(distMeters, targetVdot) {
+  let lo = (distMeters / 480); // faster than WR
+  let hi = (distMeters / 40);  // very slow walk
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2;
+    const vdotMid = calcVdot(distMeters, mid);
+    if (vdotMid > targetVdot) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+// Pace helpers (seconds per km <-> velocity m/min)
+function paceSecPerKmFromVelocity(v) {
+  return 60000 / v;
+}
+
+function velocityFromPaceSecPerKm(secPerKm) {
+  return 60000 / secPerKm;
+}
+
+function fmtPace(sec) {
+  sec = Math.max(1, Math.round(sec));
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function fmtClock(totalSec) {
+  totalSec = Math.max(1, Math.round(totalSec));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  if (h > 0) {
+    return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function parseTimeToSec(str) {
+  const parts = str.trim().split(":").map(Number);
+  if (parts.some(n => !Number.isFinite(n) || n < 0 || !Number.isInteger(n))) return NaN;
+  if (parts.length === 2 && parts[1] < 60) return parts[0] * 60 + parts[1];
+  if (parts.length === 3 && parts[1] < 60 && parts[2] < 60) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  return NaN;
+}
+
+// State
+let currentMode = "race";
+let latestSummaryText = "";
+
+function switchMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll(".mode-tab").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.mode === mode);
+  });
+  document.getElementById("panelRace").style.display = mode === "race" ? "block" : "none";
+  document.getElementById("panelThreshold").style.display = mode === "threshold" ? "block" : "none";
+  document.getElementById("panelVdot").style.display = mode === "vdot" ? "block" : "none";
+  document.getElementById("calcError").textContent = "";
+}
+
+document.querySelectorAll(".mode-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    switchMode(btn.dataset.mode);
+    calculateAll();
+  });
+});
+
+document.getElementById("raceDist").addEventListener("change", (e) => {
+  document.getElementById("customDistWrap").style.display = e.target.value === "custom" ? "block" : "none";
+});
+
+const vdotSlider = document.getElementById("vdotSlider");
+vdotSlider.addEventListener("input", () => {
+  document.getElementById("vdotSliderDisplay").textContent = Number(vdotSlider.value).toFixed(1);
+  if (currentMode === "vdot") calculateAll();
+});
+
+document.getElementById("tempAdjust").addEventListener("change", calculateAll);
+document.getElementById("btnCalc").addEventListener("click", calculateAll);
+
+function calculateAll() {
+  const errEl = document.getElementById("calcError");
+  errEl.textContent = "";
+
+  const heatFactor = Number(document.getElementById("tempAdjust").value || 0);
+  const lthr = Number(document.getElementById("lthrInput").value || 0);
+  let vdot = 0;
+  let customThresholdVelocity = null;
+
+  if (currentMode === "race") {
+    const distSel = document.getElementById("raceDist").value;
+    const distMeters = distSel === "custom"
+      ? Number(document.getElementById("customDistKm").value) * 1000
+      : Number(distSel);
+    const timeSec = parseTimeToSec(document.getElementById("raceTime").value);
+
+    if (!Number.isFinite(distMeters) || distMeters < 800 || distMeters > 100000) {
+      errEl.textContent = "กรุณาระบุระยะทางที่ถูกต้อง (0.8 – 100 KM)";
+      return;
+    }
+    if (!Number.isFinite(timeSec) || timeSec < 100) {
+      errEl.textContent = "กรุณากรอกเวลาในรูปแบบ MM:SS หรือ HH:MM:SS (เช่น 22:30)";
+      return;
+    }
+
+    vdot = calcVdot(distMeters, timeSec / 60);
+  } else if (currentMode === "threshold") {
+    const ltSec = parseTimeToSec(document.getElementById("ltPace").value);
+    if (!Number.isFinite(ltSec) || ltSec < 150 || ltSec > 600) {
+      errEl.textContent = "กรุณากรอก Threshold Pace ให้ถูกต้อง (เช่น 04:35)";
+      return;
+    }
+    // Daniels T-pace = 88% of VDOT
+    customThresholdVelocity = velocityFromPaceSecPerKm(ltSec);
+    vdot = vo2FromVelocity(customThresholdVelocity) / 0.88;
+  } else {
+    vdot = Number(vdotSlider.value);
+  }
+
+  if (!Number.isFinite(vdot) || vdot < 20 || vdot > 90) {
+    errEl.textContent = "ค่า VDOT ที่คำนวณได้อยู่นอกช่วงมาตรฐาน (20 – 90) กรุณาตรวจสอบเวลาและระยะทาง";
+    return;
+  }
+
+  // ====================================================
+  // 📘 DANIELS 5 TRAINING PACES (VDOT / VDOT2)
+  // ====================================================
+  // E: 63% - 73% VO2max (Daniels 3rd/4th Ed & VDOT2 standard Easy band)
+  const eFastSec = paceSecPerKmFromVelocity(velocityFromVo2(vdot * 0.73));
+  const eSlowSec = paceSecPerKmFromVelocity(velocityFromVo2(vdot * 0.63));
+
+  // M: Exact predicted Marathon pace for this VDOT
+  const marathonMin = predictTimeForVdot(42195, vdot);
+  const mPaceSec = (marathonMin * 60) / 42.195;
+
+  // T: 88% VO2max (or direct user Threshold Pace)
+  const vT = customThresholdVelocity || velocityFromVo2(vdot * 0.88);
+  const tPaceSec = paceSecPerKmFromVelocity(vT);
+
+  // I: 98% VO2max (VO2max Interval pace)
+  const iPaceSec = paceSecPerKmFromVelocity(velocityFromVo2(vdot * 0.98));
+
+  // R: ~105.5% VO2max (Repetition / speed economy pace, ~6s/400m faster than I)
+  const rPaceSec = paceSecPerKmFromVelocity(velocityFromVo2(vdot * 1.055));
+
+  const adj = (sec) => sec * (1 + heatFactor);
+
+  // Update Top Score Banner
+  document.getElementById("outVdot").textContent = vdot.toFixed(1);
+  document.getElementById("outTPace").textContent = `${fmtPace(adj(tPaceSec))} /km`;
+  document.getElementById("outEPace").textContent = `${fmtPace(adj(eFastSec))}–${fmtPace(adj(eSlowSec))}`;
+  document.getElementById("outIPace").textContent = `${fmtPace(adj(iPaceSec))} /km`;
+
+  // Render Daniels 5 Zones Cards
+  const danielsZones = [
+    {
+      cls: "z-easy",
+      code: "🟢 E — Easy / Long",
+      pct: "63–73% VO2max",
+      pace: `${fmtPace(eFastSec)} – ${fmtPace(eSlowSec)}`,
+      heatPace: heatFactor > 0 ? `${fmtPace(adj(eFastSec))} – ${fmtPace(adj(eSlowSec))}` : "",
+      desc: "วิ่งสบาย คุยเป็นประโยคได้ เสริมสร้างหัวใจ หลอดเลือดฝอย และความทนทานพื้นฐาน",
+      purpose: "สัดส่วนแนะนำ: 70–80% ของระยะวิ่งรายสัปดาห์"
+    },
+    {
+      cls: "z-marathon",
+      code: "🔵 M — Marathon",
+      pct: "~79–84% VO2max",
+      pace: `${fmtPace(mPaceSec)} /km`,
+      heatPace: heatFactor > 0 ? `${fmtPace(adj(mPaceSec))} /km` : "",
+      desc: "เพซเป้าหมายมาราธอน ฝึกการคุมจังหวะ การเผาผลาญไขมัน และความแกร่งของกล้ามเนื้อขา",
+      purpose: "ใช้ใน Long Run ช่วงท้าย หรือ Steady State 10–25K"
+    },
+    {
+      cls: "z-threshold",
+      code: "🟠 T — Threshold",
+      pct: "88% VO2max (LT2)",
+      pace: `${fmtPace(tPaceSec)} /km`,
+      heatPace: heatFactor > 0 ? `${fmtPace(adj(tPaceSec))} /km` : "",
+      desc: "หนักแบบคุมได้ (Comfortably Hard) พัฒนาการกำจัดกรดแลคติก เพิ่มความเร็วระยะกลาง–ไกล",
+      purpose: "Tempo 20 นาที หรือ Cruise Intervals (เช่น 4x2K พัก 1 นาที)"
+    },
+    {
+      cls: "z-interval",
+      code: "🔴 I — Interval",
+      pct: "97–100% VO2max",
+      pace: `${fmtPace(iPaceSec)} /km`,
+      heatPace: heatFactor > 0 ? `${fmtPace(adj(iPaceSec))} /km` : "",
+      desc: "กระตุ้นสมรรถภาพการใช้ออกซิเจนสูงสุด (VO2max) วิ่งเป็นเซต 3–5 นาที",
+      purpose: "เช่น 5x1K หรือ 4x1200m (พักจ็อก 50–90% ของเวลาวิ่ง)"
+    },
+    {
+      cls: "z-rep",
+      code: "🟣 R — Repetition",
+      pct: "105–110% VO2max",
+      pace: `${fmtPace(rPaceSec)} /km`,
+      heatPace: heatFactor > 0 ? `${fmtPace(adj(rPaceSec))} /km` : "",
+      desc: "พัฒนา Speed, Running Economy และฟอร์มการวิ่งให้ลื่นไหลและประหยัดแรง",
+      purpose: "เช่น 8x200m หรือ 6x400m (พักฟื้นเต็มที่ 2–3 เท่า)"
+    }
+  ];
+
+  document.getElementById("danielsZonesGrid").innerHTML = danielsZones.map(z => `
+    <div class="zone-card ${z.cls}">
+      <div>
+        <div class="zone-head">
+          <span class="zone-code">${z.code}</span>
+          <span class="zone-pct">${z.pct}</span>
+        </div>
+        <div class="zone-pace" style="margin-top:10px;">${z.pace}</div>
+        ${z.heatPace ? `<div class="zone-heat" style="margin-top:6px;">🌡️ ปรับอากาศร้อน: ${z.heatPace}</div>` : ""}
+        <div class="zone-desc" style="margin-top:8px;">${z.desc}</div>
+      </div>
+      <div class="zone-purpose">📌 ${z.purpose}</div>
+    </div>
+  `).join("");
+
+  // ====================================================
+  // ⚡ LACTATE THRESHOLD THEORY TABLE (% of vLT)
+  // ====================================================
+  const showHeat = heatFactor > 0;
+  const showHr = lthr >= 110 && lthr <= 210;
+  document.getElementById("thHeatCol").style.display = showHeat ? "" : "none";
+  document.getElementById("thHrCol").style.display = showHr ? "" : "none";
+
+  const ltZones = [
+    { name: "Z1 Recovery / Easy", vMin: 0.75, vMax: 0.82, hrMin: 0.72, hrMax: 0.81, note: "ฟื้นฟูร่างกาย วิ่งจ็อกคลายกรดแลคติก" },
+    { name: "Z2 Aerobic Endurance", vMin: 0.82, vMax: 0.89, hrMin: 0.81, hrMax: 0.89, note: "สร้างฐานแอโรบิก & ไมโทคอนเดรีย (Long Run)" },
+    { name: "Z3 Sub-Threshold / MP", vMin: 0.90, vMax: 0.95, hrMin: 0.89, hrMax: 0.94, note: "เพซ Sub-Threshold / Norwegian Double-T (3x10 นาที)" },
+    { name: "Z4 Lactate Threshold (LT2)", vMin: 0.97, vMax: 1.02, hrMin: 0.95, hrMax: 1.00, note: "จุดขยับเพดานแลคติก • Tempo 20–30 นาที / 5x1.6K" },
+    { name: "Z5A VO2max / Super-LT", vMin: 1.05, vMax: 1.10, hrMin: 1.01, hrMax: 1.05, note: "กระตุ้น VO2max สูงสุด • 5x1000m พัก 2–3 นาที" },
+    { name: "Z5B Anaerobic / Speed", vMin: 1.12, vMax: 1.20, hrMin: 1.05, hrMax: 1.10, note: "พัฒนาความเร็วและแรงส่งขา • 8x200m–400m พักเต็มที่" }
+  ];
+
+  document.getElementById("thresholdTableBody").innerHTML = ltZones.map(z => {
+    const fastSec = paceSecPerKmFromVelocity(vT * z.vMax);
+    const slowSec = paceSecPerKmFromVelocity(vT * z.vMin);
+    const hrStr = showHr ? `${Math.round(lthr * z.hrMin)} – ${Math.round(lthr * z.hrMax)} bpm` : "";
+    return `
+      <tr>
+        <td><strong>${z.name}</strong></td>
+        <td>${Math.round(z.vMin * 100)}–${Math.round(z.vMax * 100)}%</td>
+        <td><strong>${fmtPace(fastSec)} – ${fmtPace(slowSec)}</strong></td>
+        ${showHeat ? `<td style="color:#c2410c; font-weight:700;">${fmtPace(adj(fastSec))} – ${fmtPace(adj(slowSec))}</td>` : ""}
+        ${showHr ? `<td>${hrStr}</td>` : ""}
+        <td style="white-space:normal; min-width:220px;">${z.note}</td>
+      </tr>
+    `;
+  }).join("");
+
+  // ====================================================
+  // 🏟️ TRACK SPLITS (T / I / R — VDOT2 Style)
+  // ====================================================
+  const splitZones = [
+    { label: "🟠 Threshold (T)", secPerKm: adj(tPaceSec) },
+    { label: "🔴 Interval (I)", secPerKm: adj(iPaceSec) },
+    { label: "🟣 Repetition (R)", secPerKm: adj(rPaceSec) },
+    { label: "🔵 Marathon (M)", secPerKm: adj(mPaceSec) }
+  ];
+  const splitDists = [200, 400, 800, 1000, 1200, 1600];
+
+  document.getElementById("trackSplitsBody").innerHTML = splitZones.map(sz => `
+    <tr>
+      <td><strong>${sz.label}</strong></td>
+      ${splitDists.map(m => `<td>${fmtClock(sz.secPerKm * (m / 1000))}</td>`).join("")}
+    </tr>
+  `).join("");
+
+  // ====================================================
+  // 🏅 EQUIVALENT RACE PERFORMANCES (VDOT2)
+  // ====================================================
+  const equivList = [
+    { name: "1,500m", m: 1500 },
+    { name: "3K", m: 3000 },
+    { name: "5K", m: 5000 },
+    { name: "10K", m: 10000 },
+    { name: "15K", m: 15000 },
+    { name: "Half Marathon (21.1K)", m: 21097.5 },
+    { name: "Marathon (42.2K)", m: 42195 }
+  ];
+
+  document.getElementById("equivRacesBody").innerHTML = equivList.map(eq => {
+    const tSec = predictTimeForVdot(eq.m, vdot) * 60;
+    const pacePerKm = tSec / (eq.m / 1000);
+    return `
+      <tr>
+        <td><strong>${eq.name}</strong></td>
+        <td><strong>${fmtClock(tSec)}</strong></td>
+        <td>${fmtPace(pacePerKm)} /km</td>
+      </tr>
+    `;
+  }).join("");
+
+  // Prepare clipboard summary
+  const heatText = heatFactor > 0 ? ` (ปรับอากาศร้อน +${(heatFactor * 100).toFixed(1)}%)` : "";
+  latestSummaryText = [
+    `🏃 Leo Running Camp — VDOT & Threshold Paces${heatText}`,
+    `VDOT: ${vdot.toFixed(1)}`,
+    `🟢 Easy (E): ${fmtPace(adj(eFastSec))} - ${fmtPace(adj(eSlowSec))} /km`,
+    `🔵 Marathon (M): ${fmtPace(adj(mPaceSec))} /km`,
+    `🟠 Threshold (T / LT2): ${fmtPace(adj(tPaceSec))} /km`,
+    `🔴 Interval (I / VO2max): ${fmtPace(adj(iPaceSec))} /km (400m: ${fmtClock(adj(iPaceSec) * 0.4)})`,
+    `🟣 Repetition (R): ${fmtPace(adj(rPaceSec))} /km (400m: ${fmtClock(adj(rPaceSec) * 0.4)})`
+  ].join("\n");
+}
+
+window.copySummary = async function () {
+  if (!latestSummaryText) return;
+  try {
+    await navigator.clipboard.writeText(latestSummaryText);
+    showToast("คัดลอกสรุปความเร็วซ้อมแล้ว 📋", "success");
+  } catch {
+    showToast("ไม่สามารถคัดลอกได้", "error");
+  }
+};
+
+// Initial run
+calculateAll();
+</script>
+
+</body>
+</html>

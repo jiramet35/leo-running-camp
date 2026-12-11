@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สร้างโปรแกรมซ้อม • Leo Running Camp</title>
+<link rel="stylesheet" href="theme.css">
+
+<!-- 🔥 Flatpickr -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<style>
+  /* Flatpickr Modern Blue Theme */
+  .flatpickr-day.selected,
+  .flatpickr-day.startRange,
+  .flatpickr-day.endRange,
+  .flatpickr-day.selected:hover,
+  .flatpickr-day.startRange:hover,
+  .flatpickr-day.endRange:hover {
+    background: var(--blue-600) !important;
+    border-color: var(--blue-600) !important;
+  }
+
+  .flatpickr-day.inRange {
+    background: var(--blue-100) !important;
+    border-color: var(--blue-100) !important;
+    box-shadow: -5px 0 0 var(--blue-100), 5px 0 0 var(--blue-100) !important;
+    color: var(--blue-900) !important;
+  }
+
+  .plan-hero {
+    background: var(--grad-hero);
+    color: #ffffff;
+    border-radius: var(--radius-xl);
+    padding: 26px 28px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .plan-hero h2 {
+    margin: 0 0 6px;
+    font-size: clamp(22px, 3vw, 28px);
+    font-weight: 800;
+  }
+
+  .plan-hero p {
+    margin: 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.86);
+  }
+
+  .setup-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 8px;
+  }
+
+  .day-card {
+    background: var(--surface-muted);
+    border: 1.5px solid var(--border);
+    border-top: 4px solid var(--blue-500);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: all 0.2s ease;
+  }
+
+  .day-card:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  .day-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--blue-900);
+    letter-spacing: 0.04em;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+  }
+
+  .day-sub {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .mini-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .day-card textarea {
+    min-height: 64px;
+    resize: vertical;
+    font-size: 13px;
+    padding: 9px 11px;
+  }
+
+  .day-card input[type="text"],
+  .day-card input:not([type]),
+  .day-card select {
+    padding: 9px 11px;
+    font-size: 13.5px;
+  }
+
+  /* Workout Type Accent Colors */
+  .type-easy {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    border-top-color: #10b981;
+  }
+  .type-interval {
+    background: #fef2f2;
+    border-color: #fecaca;
+    border-top-color: #ef4444;
+  }
+  .type-tempo {
+    background: #fff7ed;
+    border-color: #fed7aa;
+    border-top-color: #f97316;
+  }
+  .type-longrun {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    border-top-color: #2563eb;
+  }
+  .type-rest {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    border-top-color: #64748b;
+  }
+
+  .checkbox-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 600;
+    user-select: none;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid var(--border);
+  }
+
+  .checkbox-wrap input {
+    display: none;
+  }
+
+  .checkmark {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 2px solid var(--blue-300);
+    display: inline-block;
+    position: relative;
+    transition: 0.2s;
+    background: #ffffff;
+    flex-shrink: 0;
+  }
+
+  .checkbox-wrap:hover .checkmark {
+    border-color: var(--blue-600);
+  }
+
+  .checkbox-wrap input:checked + .checkmark {
+    background: var(--grad-primary);
+    border-color: transparent;
+  }
+
+  .checkmark::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    width: 5px;
+    height: 10px;
+    border: solid #ffffff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) scale(0);
+    transition: 0.2s;
+  }
+
+  .checkbox-wrap input:checked + .checkmark::after {
+    transform: rotate(45deg) scale(1);
+  }
+
+  .label-text {
+    color: var(--text-secondary);
+  }
+
+  .save-footer {
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .save-footer .btn-primary-blue {
+    max-width: 380px;
+  }
+
+  #status:not(:empty) {
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--blue-50);
+    border: 1px solid var(--blue-200);
+    color: var(--blue-800);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 640px) {
+    .setup-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<nav class="app-navbar">
+  <div class="app-navbar-inner">
+    <a href="coach.html" class="brand">
+      <div class="brand-icon">🏃</div>
+      <div class="brand-text">
+        Leo Running Camp
+        <span>Training Planner</span>
+      </div>
+    </a>
+    <div class="nav-actions">
+      <a href="coach.html" class="nav-link">← กลับหน้า Coach</a>
+      <a href="run_pace_calculator.html" class="nav-link">⏱️ Pace Calculator</a>
+    </div>
+  </div>
+</nav>
+
+<main class="page-wrap">
+
+  <section class="plan-hero">
+    <h2>📅 Assign Training Plan</h2>
+    <p>กำหนดตารางการฝึกซ้อมรายสัปดาห์ (จันทร์ – อาทิตย์) พร้อมระยะทางและเวทเทรนนิ่งให้นักกีฬา</p>
+  </section>
+
+  <div class="card">
+    <div class="setup-grid">
+      <div>
+        <label class="field-label" for="athleteSelect">👤 เลือกนักกีฬา</label>
+        <select id="athleteSelect">
+          <option value="">-- เลือกนักกีฬา --</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="dateRange">📆 ช่วงวันที่ของโปรแกรม (จันทร์ – อาทิตย์)</label>
+        <input type="text" id="dateRange" placeholder="คลิกเพื่อเลือกช่วงวันที่">
+      </div>
+    </div>
+
+    <div class="card-title-row" style="margin-bottom: 12px;">
+      <h3 class="section-title">🗓️ ตารางซ้อม 7 วัน</h3>
+      <span class="section-subtitle">เปลี่ยนประเภทการซ้อมเพื่อแยกสีอัตโนมัติ</span>
+    </div>
+
+    <!-- 🔥 grid -->
+    <div class="grid" id="grid"></div>
+
+    <div class="save-footer">
+      <button class="btn-primary-blue" onclick="saveProgram()">💾 บันทึกโปรแกรมการฝึกซ้อม</button>
+      <div id="status"></div>
+    </div>
+  </div>
+
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import {
+  getFirestore,
+  collection,
+  getDocs,
+  doc,
+  setDoc
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDQ73R5g8CQyC76nKW9rPCCTwHm8ZRJaQw",
+  authDomain: "leo-running-camp.firebaseapp.com",
+  projectId: "leo-running-camp",
+  storageBucket: "leo-running-camp.firebasestorage.app",
+  messagingSenderId: "145488848267",
+  appId: "1:145488848267:web:e8daabea6061c818fb7b8e",
+  measurementId: "G-5FCB6D998V"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const grid = document.getElementById("grid");
+const status = document.getElementById("status");
+
+let currentUser = null;
+
+// 🔥 days
+const days = ["mon","tue","wed","thu","fri","sat","sun"];
+const dayThai = {
+  mon: "จันทร์",
+  tue: "อังคาร",
+  wed: "พุธ",
+  thu: "พฤหัสบดี",
+  fri: "ศุกร์",
+  sat: "เสาร์",
+  sun: "อาทิตย์"
+};
+
+// 🔥 render
+days.forEach(d=>{
+  grid.innerHTML += `
+    <div class="day-card type-easy" id="card_${d}">
+      <div class="day-title">
+        <span>${d.toUpperCase()}</span>
+        <span class="day-sub">${dayThai[d]}</span>
+      </div>
+
+      <div>
+        <label class="mini-label" for="${d}_type">ประเภทการซ้อม</label>
+        <select id="${d}_type" onchange="setColor('${d}')">
+          <option value="easy">Easy</option>
+          <option value="interval">Interval</option>
+          <option value="tempo">Tempo</option>
+          <option value="longrun">Long Run</option>
+          <option value="rest">Rest</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="mini-label" for="${d}_detail">รายละเอียดโปรแกรม</label>
+        <input type="text" id="${d}_detail" placeholder="เช่น 5x1k / 8k jog">
+      </div>
+
+      <div>
+        <label class="mini-label" for="${d}_dist">ระยะรวม (km)</label>
+        <input type="text" id="${d}_dist" placeholder="กรอกระยะรวมของวันนี้">
+      </div>
+
+      <label class="checkbox-wrap">
+        <input type="checkbox" id="${d}_weight_training">
+        <span class="checkmark"></span>
+        <span class="label-text">🏋️ เวท (Weight Training)</span>
+      </label>
+
+      <div>
+        <label class="mini-label" for="${d}_weight_training_note">รายละเอียดเวท</label>
+        <textarea id="${d}_weight_training_note" placeholder="รายละเอียดเวท"></textarea>
+      </div>
+
+      <div>
+        <label class="mini-label" for="${d}_note">หมายเหตุเพิ่มเติม</label>
+        <textarea id="${d}_note" placeholder="note"></textarea>
+      </div>
+    </div>
+  `;
+});
+
+// 🎨 set color
+window.setColor = function(day){
+  const type = document.getElementById(day+"_type").value;
+  const card = document.getElementById("card_"+day);
+
+  card.className = "day-card type-"+type;
+}
+
+// 📅 flatpickr range
+flatpickr("#dateRange", {
+  mode: "range",
+  dateFormat: "d-m-Y",
+  locale: { firstDayOfWeek: 1 }
+});
+
+// 🔥 load athletes
+async function loadAthletes(){
+  const snap = await getDocs(collection(db,"users"));
+  const select = document.getElementById("athleteSelect");
+
+  snap.forEach(docSnap=>{
+    const d = docSnap.data();
+    if(d.roles?.includes("athlete")){
+      const opt = document.createElement("option");
+      opt.value = docSnap.id;
+      opt.textContent = d.athlete_name + " " + d.athlete_last_name;
+      select.appendChild(opt);
+    }
+  });
+}
+
+// 🔐 auth
+onAuthStateChanged(auth, async(user)=>{
+  if(!user){
+    location.href="index.html";
+    return;
+  }
+  currentUser = user;
+  await loadAthletes();
+});
+
+// 🔄 parse range → ISO
+function parseRange(range){
+  const [start,end] = range.split(" to ");
+  const toISO = d=>{
+    const [day,mon,year] = d.split("-");
+    return `${year}-${mon}-${day}`;
+  };
+  return {
+    startDate: toISO(start),
+    endDate: toISO(end)
+  };
+}
+
+// 💾 save
+window.saveProgram = async()=>{
+  if(!currentUser) return;
+
+  const athleteId = athleteSelect.value;
+  const range = dateRange.value;
+
+  if(!athleteId || !range){
+    status.innerText="กรอกให้ครบ";
+    return;
+  }
+
+  const {startDate,endDate} = parseRange(range);
+
+  let schedule={};
+
+  days.forEach(d=>{
+    schedule[d]={
+        type:document.getElementById(d+"_type").value,
+        detail:document.getElementById(d+"_detail").value,
+        dist : document.getElementById(d+"_dist").value,
+        note:document.getElementById(d+"_note").value,
+        weight: document.getElementById(d+"_weight_training").checked,
+        weight_note: document.getElementById(d+"_weight_training_note").value,
+    };
+  });
+
+  try{
+    await setDoc(doc(db,"programs", athleteId+"_"+startDate),{
+      coachId: currentUser.uid,
+      athleteId,
+      startDate,
+      endDate,
+      schedule,
+      created_at:new Date()
+    });
+
+    setTimeout(() => {
+        alert("บันทึกสำเร็จ 🎉");
+        location.reload();
+    }, 2000);
+  }catch(e){
+    console.error(e);
+    status.innerText=e.message;
+  }
+}
+</script>
+
+</body>
+</html>

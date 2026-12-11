@@ -3,8 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.json">
 <title>ส่งผลซ้อม • Leo Running Camp</title>
 <link rel="stylesheet" href="theme.css">
+<script src="app-utils.js"></script>
 <style>
   .form-card {
     max-width: 560px;
@@ -254,6 +257,7 @@
     </a>
     <div class="nav-actions">
       <a href="athlete-dashboard.html" class="nav-link">← กลับหน้า Dashboard</a>
+      <a href="vdot-training-paces.html" class="nav-link">🎯 VDOT & Threshold</a>
       <a href="run_pace_calculator.html" class="nav-link">⏱️ Pace Calculator</a>
     </div>
   </div>
@@ -262,7 +266,7 @@
 <main class="page-wrap">
   <div class="card form-card">
     <div class="form-header">
-      <h2>🏃‍♂️ ส่งผลซ้อม</h2>
+      <h2 id="pageHeading">🏃‍♂️ ส่งผลซ้อม</h2>
       <p>บันทึกผลการวิ่งประจำวันเพื่อให้โค้ชติดตามความก้าวหน้า</p>
     </div>
 
@@ -341,24 +345,19 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth,onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore,addDoc,collection ,getDoc , updateDoc , doc, setDoc , serverTimestamp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-document.addEventListener("DOMContentLoaded", () => {
+import { getFirestore, getDoc, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
+document.addEventListener("DOMContentLoaded", () => {
   const params = new URLSearchParams(window.location.search);
   const dateParam = params.get("date");
-  const fileInput = document.getElementById("fileInput");
-  const preview = document.getElementById("preview");
-
   if (dateParam) {
     const dateInput = document.getElementById("date");
-
-    if (dateInput) {
-      dateInput.value = dateParam;
-    } else {
-      console.error("ไม่เจอ input#date");
-    }
+    if (dateInput) dateInput.value = dateParam;
+  } else if (!params.get("edit")) {
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    document.getElementById("date").value = todayStr;
   }
-
 });
 
 const CLOUD_NAME = "den5wregs";
@@ -377,153 +376,138 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-let currentUser=null;
+let currentUser = null;
 const params = new URLSearchParams(location.search);
 const editId = params.get("edit");
 let imgLinkEdit = "";
-let editRef = null;
+let existingCoachFeedback = "";
 
-onAuthStateChanged(auth,async u=>{
-  if(!u) location.href="index.html";
-  currentUser=u;
-  if(editId){
+const fileInput = document.getElementById("fileInput");
+const preview = document.getElementById("preview");
 
-  editRef = doc(db, "runs", editId);
-
-  const snap = await getDoc(editRef);
-
-  if(snap.exists()){
-
-    const d = snap.data();
-
-    document.getElementById("date").value = d.date || "";
-    document.getElementById("distance").value = d.distance || "";
-    document.getElementById("avg_pace").value = d.avg_pace || "";
-    document.getElementById("type").value = d.type || "easy";
-    document.getElementById("completed").checked = d.completed || false;
-    document.getElementById("note").value = d.note || "";
-    if (d.imgLink) {
-      const img = document.getElementById("preview");
-      img.src = d.imgLink;
-      img.style.display = "block";
-      imgLinkEdit = d.imgLink; //  append form data for edit
-    }
-
-    setEffort(d.effort || 5);
+onAuthStateChanged(auth, async (u) => {
+  if (!u) {
+    location.href = "index.html";
+    return;
   }
+  currentUser = u;
 
-      document.getElementById("fileInput").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-
-      if (file) {
-        const img = document.getElementById("preview");
-
-        img.src = URL.createObjectURL(file);
-        img.style.display = "block";
+  if (editId) {
+    document.getElementById("pageHeading").innerText = "✏️ แก้ไขผลซ้อม";
+    const snap = await getDoc(doc(db, "runs", editId));
+    if (snap.exists()) {
+      const d = snap.data();
+      document.getElementById("date").value = d.date || "";
+      document.getElementById("distance").value = d.distance || "";
+      document.getElementById("avg_pace").value = d.avg_pace || "";
+      document.getElementById("type").value = d.type || "easy";
+      document.getElementById("completed").checked = d.completed || false;
+      document.getElementById("link").value = d.link || "";
+      document.getElementById("note").value = d.note || "";
+      existingCoachFeedback = d.coach_feedback || "";
+      if (d.imgLink) {
+        preview.src = d.imgLink;
+        preview.style.display = "block";
+        imgLinkEdit = d.imgLink;
       }
-    });
-}
+      setEffort(d.effort || 5);
+    }
+  }
 });
 
 // preview
 fileInput.onchange = () => {
   const file = fileInput.files[0];
+  if (!file) return;
   preview.src = URL.createObjectURL(file);
   preview.style.display = "block";
 };
 
 // effort
-let effort=5;
-const val=document.getElementById("effortValue");
-const slider=document.getElementById("slider");
-const levels=document.getElementById("levels");
+let effort = 5;
+const val = document.getElementById("effortValue");
+const slider = document.getElementById("slider");
+const levels = document.getElementById("levels");
 
-for(let i=1;i<=10;i++){
-  const b=document.createElement("button");
-  b.type="button";
-  b.innerText=i;
-  b.className="level-btn";
-  b.onclick=()=>setEffort(i);
+for (let i = 1; i <= 10; i++) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.innerText = i;
+  b.className = "level-btn";
+  b.onclick = () => setEffort(i);
   levels.appendChild(b);
 }
 
-function setEffort(v){
-  effort=v;
-  val.innerText=v;
-  slider.value=v;
-  document.querySelectorAll(".level-btn").forEach((b,i)=>{
-    b.classList.toggle("active",i+1===v);
+function setEffort(v) {
+  effort = v;
+  val.innerText = v;
+  slider.value = v;
+  document.querySelectorAll(".level-btn").forEach((b, i) => {
+    b.classList.toggle("active", i + 1 === v);
   });
 }
 
-slider.oninput=e=>setEffort(Number(e.target.value));
+slider.oninput = (e) => setEffort(Number(e.target.value));
 setEffort(5);
 
 // submit
 window.submitRun = async () => {
   if (!currentUser) return;
-  
+
   const status = document.getElementById("status");
   const date = document.getElementById("date").value;
-  const dist = document.getElementById("distance").value;
-  const avg_pace = document.getElementById("avg_pace").value;
-  
-  // ✅ validate
+  const dist = document.getElementById("distance").value.trim();
+  const avg_pace = document.getElementById("avg_pace").value.trim();
+
   if (!date) {
     status.innerText = "กรุณาเลือกวันที่";
+    showToast("กรุณาเลือกวันที่", "warning");
     return;
   }
 
-  // images
-  const file = fileInput.files[0];
-  let finalImgLink = imgLinkEdit;
-
   if (!/^\d+(\.\d{1,2})?$/.test(dist)) {
-    alert("⚠️ ระบุระยะไม่ถูกต้อง");
+    showToast("ระบุระยะทางไม่ถูกต้อง (ตัวอย่าง 10.50)", "warning");
     return;
   }
 
   if (!/^(0?[0-9]|10):[0-5][0-9]$/.test(avg_pace)) {
-    alert("⚠️ ระบุเพซไม่ถูกต้อง (ตัวอย่าง 05:30)");
+    showToast("ระบุเพซไม่ถูกต้อง (ตัวอย่าง 05:30)", "warning");
     return;
   }
 
-  try {
-    // 🔥 upload ไป Cloudinary
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", UPLOAD_PRESET);
-    showLoading();
-    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
-      method: "POST",
-      body: formData
-    });
-    const data = await res.json();
+  const file = fileInput.files[0];
+  let finalImgLink = imgLinkEdit || null;
 
-    const imageUrl = data.secure_url || null;
-    if(file){
-      // upload ใหม่
-      finalImgLink = imageUrl;
+  try {
+    showLoading();
+
+    // 🔥 อัปโหลด Cloudinary เฉพาะเมื่อมีการเลือกไฟล์ใหม่
+    if (file) {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", UPLOAD_PRESET);
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
+        method: "POST",
+        body: formData
+      });
+      const data = await res.json();
+      if (data.secure_url) {
+        finalImgLink = data.secure_url;
+      }
     }
-    // 🔥 สร้าง id กันซ้ำ
-    const docId = currentUser.uid + "_" + date;
-    
+
+    const docId = editId || (currentUser.uid + "_" + date);
     const ref = doc(db, "runs", docId);
-    const existing = await getDoc(ref);
+
     if (!editId) {
       const existing = await getDoc(ref);
-      
       if (existing.exists()) {
-        alert(`⚠️ วันที่ ${date} คุณส่งผลวิ่งแล้ว`);
+        showToast(`วันที่ ${date} คุณส่งผลวิ่งไปแล้ว`, "warning");
         return;
       }
-    }else if(editId){
-      
-        const imageUrl = finalImgLink || null;
     }
 
-    // ✅ ใช้ setDoc แทน addDoc
-    await setDoc(ref, {
+    const payload = {
       userId: currentUser.uid,
       date,
       type: document.getElementById("type").value,
@@ -531,24 +515,30 @@ window.submitRun = async () => {
       distance: Number(dist),
       avg_pace,
       effort,
-      link: document.getElementById("link").value,
-      note: document.getElementById("note").value,
-      imgLink : finalImgLink,
-      created_at: serverTimestamp() 
-    });
+      link: document.getElementById("link").value.trim(),
+      note: document.getElementById("note").value.trim(),
+      imgLink: finalImgLink,
+      created_at: serverTimestamp()
+    };
 
+    if (existingCoachFeedback) {
+      payload.coach_feedback = existingCoachFeedback;
+    }
+
+    await setDoc(ref, payload, { merge: true });
+
+    showToast("บันทึกผลซ้อมสำเร็จ 🎉", "success");
     setTimeout(() => {
-        alert("บันทึกสำเร็จ 🎉");
-        location.reload();
-    }, 2000);
+      location.href = "athlete-dashboard.html";
+    }, 900);
   } catch (e) {
     console.error(e);
     status.innerText = e.message;
-  }finally{
+    showToast(e.message || "บันทึกไม่สำเร็จ", "error");
+  } finally {
     hideLoading();
   }
 };
-
 
 function showLoading() {
   document.getElementById("loadingOverlay").style.display = "flex";

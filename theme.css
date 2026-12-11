@@ -542,13 +542,13 @@ body.auth-page {
 }
 
 /* Workout Event Colors */
+.completed-run { background: #0ea5e9 !important; color: #ffffff !important; }
 .easy { background: #10b981 !important; color: #ffffff !important; }
 .interval { background: #ef4444 !important; color: #ffffff !important; }
 .tempo { background: #f97316 !important; color: #ffffff !important; }
 .longrun { background: #2563eb !important; color: #ffffff !important; }
 .rest { background: #64748b !important; color: #ffffff !important; }
 .weight { background: #0284c7 !important; color: #ffffff !important; }
-.completed-run { background: #0ea5e9 !important; color: #ffffff !important; }
 .race-event { background: #facc15 !important; color: #1e293b !important; }
 .fc .race-event .fc-event-main,
 .fc .race-event .fc-event-title {
@@ -643,4 +643,115 @@ body.auth-page {
     padding: 7px 11px;
     font-size: 12.5px;
   }
+}
+
+/* =========================================
+   TOAST NOTIFICATIONS
+   ========================================= */
+.toast-container {
+  position: fixed;
+  top: 76px;
+  right: 20px;
+  z-index: 12000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 360px;
+  width: calc(100vw - 32px);
+  pointer-events: none;
+}
+
+.toast-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(-10px) scale(0.97);
+  transition: all 0.24s ease;
+  pointer-events: auto;
+}
+
+.toast-item.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.toast-success { border-left: 4px solid var(--success); }
+.toast-error { border-left: 4px solid var(--danger); }
+.toast-warning { border-left: 4px solid var(--warning); }
+.toast-info { border-left: 4px solid var(--blue-600); }
+
+/* =========================================
+   SHARED FEEDBACK & COMPLIANCE COMPONENTS
+   ========================================= */
+.feedback-callout {
+  background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%);
+  border: 1.5px solid var(--blue-200);
+  border-left: 4px solid var(--blue-600);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 12px 0;
+}
+
+.feedback-callout-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--blue-800);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 4px;
+}
+
+.feedback-callout-body {
+  font-size: 13.5px;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+}
+
+.compliance-track {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--blue-100);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.compliance-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--grad-primary);
+  transition: width 0.5s ease;
+}
+
+.btn-danger-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: 1.5px solid #fecaca;
+  background: #fef2f2;
+  color: #dc2626;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-danger-soft:hover {
+  background: #ef4444;
+  border-color: #ef4444;
+  color: #ffffff;
 }

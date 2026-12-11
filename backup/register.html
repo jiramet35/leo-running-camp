@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สมัครสมาชิก • Leo Running Camp</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  .register-card {
+    max-width: 680px;
+    padding: 36px 34px;
+  }
+
+  .form-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--blue-700);
+    margin: 22px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .form-section-title:first-of-type {
+    margin-top: 4px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .field.full {
+    grid-column: span 2;
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 26px;
+  }
+
+  #status:not(:empty) {
+    margin-top: 16px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--blue-50);
+    border: 1px solid var(--blue-200);
+    color: var(--blue-800);
+    font-size: 13.5px;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  @media (max-width: 600px) {
+    .register-card {
+      padding: 26px 18px;
+    }
+    .form-grid,
+    .btn-row {
+      grid-template-columns: 1fr;
+    }
+    .field.full {
+      grid-column: span 1;
+    }
+  }
+</style>
+</head>
+
+<body class="auth-page">
+<div class="auth-card register-card">
+  <div class="auth-brand">
+    <div class="brand-icon">🏃‍♂️</div>
+    <h1>ร่วมทีม Leo Running Camp</h1>
+    <p>สร้างบัญชีนักกีฬาเพื่อเริ่มต้นเส้นทางการฝึกซ้อมไปด้วยกัน</p>
+  </div>
+
+  <div class="form-section-title">👤 ข้อมูลส่วนตัว</div>
+  <div class="form-grid">
+    <div class="field">
+      <label class="field-label" for="name">ชื่อ *</label>
+      <input type="text" id="name" placeholder="กรอกชื่อจริง">
+    </div>
+    <div class="field">
+      <label class="field-label" for="lastname">นามสกุล *</label>
+      <input type="text" id="lastname" placeholder="กรอกนามสกุล">
+    </div>
+    <div class="field">
+      <label class="field-label" for="nickname">ชื่อเล่น *</label>
+      <input type="text" id="nickname" placeholder="เช่น บอย, มายด์">
+    </div>
+    <div class="field">
+      <label class="field-label" for="birthdate">วันเกิด *</label>
+      <input type="date" id="birthdate">
+    </div>
+    <div class="field">
+      <label class="field-label" for="weight">น้ำหนัก (kg) *</label>
+      <input type="number" id="weight" placeholder="เช่น 62">
+    </div>
+    <div class="field">
+      <label class="field-label" for="height">ส่วนสูง (cm) *</label>
+      <input type="number" id="height" placeholder="เช่น 172">
+    </div>
+  </div>
+
+  <div class="form-section-title">🏅 สถิติ Personal Best (ไม่บังคับ)</div>
+  <div class="form-grid">
+    <div class="field">
+      <label class="field-label" for="pb5k">PB 5K</label>
+      <input type="text" id="pb5k" placeholder="เช่น 25:30">
+    </div>
+    <div class="field">
+      <label class="field-label" for="pb10k">PB 10K</label>
+      <input type="text" id="pb10k" placeholder="เช่น 55:00">
+    </div>
+    <div class="field">
+      <label class="field-label" for="pb21k">PB 21K (Half Marathon)</label>
+      <input type="text" id="pb21k" placeholder="เช่น 2:05:00">
+    </div>
+    <div class="field">
+      <label class="field-label" for="pb42k">PB 42K (Full Marathon)</label>
+      <input type="text" id="pb42k" placeholder="เช่น 4:30:00">
+    </div>
+  </div>
+
+  <div class="form-section-title">🔐 ข้อมูลบัญชีเข้าสู่ระบบ</div>
+  <div class="form-grid">
+    <div class="field full">
+      <label class="field-label" for="email">อีเมล (Email) *</label>
+      <input type="email" id="email" placeholder="name@example.com">
+    </div>
+    <div class="field">
+      <label class="field-label" for="password">รหัสผ่าน (อย่างน้อย 6 ตัว) *</label>
+      <input type="password" id="password" placeholder="••••••••">
+    </div>
+    <div class="field">
+      <label class="field-label" for="confirmPassword">ยืนยันรหัสผ่าน *</label>
+      <input type="password" id="confirmPassword" placeholder="••••••••">
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-outline-blue" onclick="gologinpage()">กลับหน้าเข้าสู่ระบบ</button>
+    <button class="btn-primary-blue" onclick="register()">สมัครสมาชิก</button>
+  </div>
+
+  <div id="status"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth,signOut, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+// 🔥 config ของคุณ
+const firebaseConfig = {
+  apiKey: "AIzaSyDQ73R5g8CQyC76nKW9rPCCTwHm8ZRJaQw",
+  authDomain: "leo-running-camp.firebaseapp.com",
+  projectId: "leo-running-camp",
+  storageBucket: "leo-running-camp.firebasestorage.app",
+  messagingSenderId: "145488848267",
+  appId: "1:145488848267:web:e8daabea6061c818fb7b8e",
+  measurementId: "G-5FCB6D998V"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const status = document.getElementById("status");
+
+//Go login page
+window.gologinpage = async function(){
+    window.location.href = "index.html";
+}
+// สมัครสมาชิก
+window.register = async function() {
+
+    const name = document.getElementById("name").value.trim();
+    const lastname = document.getElementById("lastname").value.trim();
+    const nickname = document.getElementById("nickname").value.trim();
+    const birthdate = document.getElementById("birthdate").value;
+    const weight = document.getElementById("weight").value;
+    const height = document.getElementById("height").value;
+
+    const pb5k = document.getElementById("pb5k").value;
+    const pb10k = document.getElementById("pb10k").value;
+    const pb21k = document.getElementById("pb21k").value;
+    const pb42k = document.getElementById("pb42k").value;
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+  // ✅ validation
+  if (!name || !lastname || !nickname || !email || !password) {
+    status.innerText = "กรุณากรอกข้อมูลให้ครบ";
+    return;
+  }
+
+  if (password.length < 6) {
+    status.innerText = "รหัสผ่านต้องอย่างน้อย 6 ตัว";
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    status.innerText = "รหัสผ่านไม่ตรงกัน";
+    return;
+  }
+
+    if (!birthdate || !weight || !height) {
+        status.innerText = "กรุณากรอกข้อมูลร่างกายให้ครบ";
+        return;
+    }
+  try {
+    // 🔐 สร้าง user (ได้ UID)
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const user = userCredential.user;
+
+    // 📦 สร้าง profile ใน Firestore
+    await setDoc(doc(db, "users", user.uid), {
+    athlete_name: name,
+    athlete_last_name: lastname,
+    athlete_nick_name: nickname,
+    email: user.email,
+    roles: ["athlete"],
+
+    birthdate: birthdate,
+    weight: Number(weight),
+    height: Number(height),
+
+    pb: {
+        "5k": pb5k || "-",
+        "10k": pb10k || "-",
+        "21k": pb21k || "-",
+        "42k": pb42k || "-"
+    },
+
+    created_at: new Date()
+    });
+
+    status.innerText = "สมัครสำเร็จ 🎉";
+    window.location.replace("athlete-dashboard.html");
+
+  } catch (err) {
+    status.innerText = err.message;
+  }
+}
+</script>
+
+</body>
+</html>

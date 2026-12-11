@@ -3,8 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.json">
 <title>Athlete Profile • Leo Running Camp</title>
 <link rel="stylesheet" href="theme.css">
+<script src="app-utils.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
@@ -13,7 +16,7 @@
     color: #ffffff;
     border-radius: var(--radius-xl);
     padding: 28px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
     box-shadow: var(--shadow-lg);
     position: relative;
     overflow: hidden;
@@ -31,6 +34,24 @@
     pointer-events: none;
   }
 
+  .hero-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .hero-avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid rgba(255, 255, 255, 0.8);
+    background: #ffffff;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+  }
+
   .profile-hero-badge {
     display: inline-flex;
     align-items: center;
@@ -40,11 +61,11 @@
     background: rgba(255, 255, 255, 0.16);
     font-size: 12px;
     font-weight: 600;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
   }
 
   .profile-hero h2 {
-    margin: 0 0 18px;
+    margin: 0;
     font-size: clamp(22px, 3vw, 28px);
     font-weight: 800;
     letter-spacing: -0.02em;
@@ -52,7 +73,7 @@
 
   .info-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
     gap: 12px;
   }
 
@@ -66,7 +87,7 @@
 
   .info-chip .info-label {
     font-size: 11.5px;
-    color: rgba(255, 255, 255, 0.8);
+    color: rgba(255, 255, 255, 0.82);
     font-weight: 500;
   }
 
@@ -77,11 +98,169 @@
     color: #ffffff;
   }
 
+  /* Summary Metrics */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .kpi-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .kpi-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .kpi-value {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--blue-700);
+    margin: 4px 0 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi-sub {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .rule-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .rule-badge.safe {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+
+  .rule-badge.warn {
+    background: #fff7ed;
+    color: #c2410c;
+    border: 1px solid #fed7aa;
+  }
+
+  /* Charts Layout */
+  .charts-two-col {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+
+  .charts-two-col .card {
+    margin-bottom: 0;
+  }
+
   .chart-wrap {
     position: relative;
     width: 100%;
-    min-height: 280px;
-    margin-top: 12px;
+    height: 270px;
+    margin-top: 10px;
+  }
+
+  .chart-wrap.donut {
+    height: 270px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Recent Runs Table */
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .runs-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  .runs-table th {
+    background: var(--blue-50);
+    color: var(--blue-900);
+    font-weight: 700;
+    text-align: left;
+    padding: 11px 12px;
+    border-bottom: 1.5px solid var(--blue-200);
+    white-space: nowrap;
+  }
+
+  .runs-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    vertical-align: top;
+  }
+
+  .runs-table tr:hover td {
+    background: var(--surface-muted);
+  }
+
+  .type-tag {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #ffffff;
+    text-transform: uppercase;
+  }
+
+  .tag-easy { background: #10b981; }
+  .tag-interval { background: #ef4444; }
+  .tag-tempo { background: #f97316; }
+  .tag-longrun { background: #2563eb; }
+  .tag-other { background: #64748b; }
+
+  .effort-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 12px;
+    background: var(--blue-50);
+    color: var(--blue-700);
+  }
+
+  .effort-pill.high {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+  }
+
+  @media (max-width: 920px) {
+    .kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .charts-two-col {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 540px) {
+    .kpi-grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
 </head>
@@ -94,33 +273,123 @@
       <div class="brand-icon">🏃</div>
       <div class="brand-text">
         Leo Running Camp
-        <span>Athlete Profile</span>
+        <span>Athlete Analytics</span>
       </div>
     </a>
     <div class="nav-actions">
       <a href="coach.html" class="nav-link">← กลับหน้า Coach</a>
+      <a href="vdot-training-paces.html" class="nav-link">🎯 VDOT & Threshold</a>
       <a href="assign-trainning.html" class="nav-link primary">➕ สร้างโปรแกรม</a>
     </div>
   </div>
 </nav>
 
-<main class="page-wrap narrow">
+<main class="page-wrap">
 
   <section class="profile-hero">
-    <div class="profile-hero-badge">👤 ข้อมูลนักกีฬา</div>
-    <h2 id="name">กำลังโหลดข้อมูล...</h2>
+    <div class="hero-header">
+      <img
+        id="athleteAvatar"
+        class="hero-avatar"
+        src="https://res.cloudinary.com/den5wregs/image/upload/v1777972398/avatar_6858562_rukcrr.png"
+        alt="รูปนักกีฬา"
+      >
+      <div>
+        <div class="profile-hero-badge">👤 โปรไฟล์และสถิติเชิงลึก</div>
+        <h2 id="name">กำลังโหลดข้อมูล...</h2>
+      </div>
+    </div>
     <div class="info-grid" id="info"></div>
   </section>
 
+  <!-- Summary KPIs -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">ระยะรวม 30 วัน</div>
+      <div class="kpi-value" id="kpi30d">0.0 KM</div>
+      <div class="kpi-sub" id="kpiRunCount">0 ครั้ง</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">สัปดาห์นี้</div>
+      <div class="kpi-value" id="kpiThisWeek">0.0 KM</div>
+      <div class="kpi-sub" id="kpiPrevWeek">สัปดาห์ก่อน 0.0 KM</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">10% Rule Check</div>
+      <div class="kpi-value" id="kpiChangePct">0%</div>
+      <div id="kpiRuleBadge"><span class="rule-badge safe">ปกติ</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Avg Effort (30 วัน)</div>
+      <div class="kpi-value" id="kpiAvgEffort">-</div>
+      <div class="kpi-sub">ระดับความเหนื่อยเฉลี่ย / 10</div>
+    </div>
+  </section>
+
+  <!-- Weekly Volume Bar Chart (8 Weeks) -->
   <section class="card">
     <div class="card-title-row">
       <div>
-        <h3 class="section-title">📈 Mileage (30 วันล่าสุด)</h3>
-        <p class="section-subtitle">ระยะทางสะสมรายวันตลอด 30 วันที่ผ่านมา (หน่วย: กิโลเมตร)</p>
+        <h3 class="section-title">📊 Weekly Volume (8 สัปดาห์ล่าสุด)</h3>
+        <p class="section-subtitle">เปรียบเทียบระยะวิ่งรายสัปดาห์ — แท่งสีส้มหมายถึงเพิ่มระยะเกิน 10% จากสัปดาห์ก่อนหน้า (10% Rule)</p>
       </div>
     </div>
     <div class="chart-wrap">
-      <canvas id="chart"></canvas>
+      <canvas id="weeklyChart"></canvas>
+    </div>
+  </section>
+
+  <!-- 30-day Line Chart + Workout Type Breakdown Doughnut -->
+  <section class="charts-two-col">
+    <div class="card">
+      <div class="card-title-row">
+        <div>
+          <h3 class="section-title">📈 Daily Mileage (30 วันล่าสุด)</h3>
+          <p class="section-subtitle">ระยะทางสะสมรายวัน (กิโลเมตร)</p>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <div>
+          <h3 class="section-title">🎯 สัดส่วนประเภทการซ้อม</h3>
+          <p class="section-subtitle">สัดส่วนระยะทางรวม (KM) แยกตามประเภท</p>
+        </div>
+      </div>
+      <div class="chart-wrap donut">
+        <canvas id="typeChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recent Runs Table -->
+  <section class="card">
+    <div class="card-title-row">
+      <div>
+        <h3 class="section-title">🧾 ประวัติการวิ่งล่าสุด</h3>
+        <p class="section-subtitle">แสดง 15 รายการล่าสุด พร้อมค่า Effort และฟีดแบ็กโค้ช</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="runs-table">
+        <thead>
+          <tr>
+            <th>วันที่</th>
+            <th>ประเภท</th>
+            <th>ระยะทาง</th>
+            <th>เพซเฉลี่ย</th>
+            <th>Effort</th>
+            <th>โน้ต / ฟีดแบ็กโค้ช</th>
+          </tr>
+        </thead>
+        <tbody id="recentRunsBody">
+          <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">กำลังโหลดประวัติการวิ่ง...</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
@@ -128,8 +397,7 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getAuth, onAuthStateChanged } 
-from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -145,97 +413,205 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const DEFAULT_AVATAR = "https://res.cloudinary.com/den5wregs/image/upload/v1777972398/avatar_6858562_rukcrr.png";
 
-// 🔥 get uid from URL
-const params = new URLSearchParams(window.location.search);
-const uid = params.get("uid");
-
-if(!uid){
-  alert("ไม่พบ athlete");
+function formatLocalISO(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-// ==========================
-// 👤 โหลดข้อมูลนักกีฬา
-// ==========================
+function escapeHtml(str = "") {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function getMonday(dateObj) {
+  const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+  const diff = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - diff);
+  return d;
+}
+
 onAuthStateChanged(auth, async(user)=>{
   if(!user){
     location.href = "login.html";
     return;
   }
 
-  // 🔥 get uid from URL
   const params = new URLSearchParams(window.location.search);
   const uid = params.get("uid");
 
   if(!uid){
-    alert("ไม่พบ athlete");
+    showToast("ไม่พบข้อมูลนักกีฬา", "warning");
     return;
   }
 
-  // ==========================
-  // 👤 โหลดข้อมูลนักกีฬา
-  // ==========================
+  // 👤 Load Athlete Profile
   const userSnap = await getDoc(doc(db,"users",uid));
-  const u = userSnap.data();
+  const u = userSnap.data() || {};
 
+  document.getElementById("athleteAvatar").src = u.athlete_img || DEFAULT_AVATAR;
   document.getElementById("name").innerText =
-    `${u.athlete_name} ${u.athlete_last_name} (${u.athlete_nick_name})`;
+    `${u.athlete_name || ""} ${u.athlete_last_name || ""} (${u.athlete_nick_name || "-"})`;
 
   document.getElementById("info").innerHTML = `
-    <div class="info-chip"><div class="info-label">น้ำหนัก</div><div class="info-val">${u.weight} kg</div></div>
-    <div class="info-chip"><div class="info-label">ส่วนสูง</div><div class="info-val">${u.height} cm</div></div>
+    <div class="info-chip"><div class="info-label">น้ำหนัก</div><div class="info-val">${u.weight || "-"} kg</div></div>
+    <div class="info-chip"><div class="info-label">ส่วนสูง</div><div class="info-val">${u.height || "-"} cm</div></div>
     <div class="info-chip"><div class="info-label">PB 5K</div><div class="info-val">${u.pb?.["5k"] || "-"}</div></div>
     <div class="info-chip"><div class="info-label">PB 10K</div><div class="info-val">${u.pb?.["10k"] || "-"}</div></div>
     <div class="info-chip"><div class="info-label">PB 21K</div><div class="info-val">${u.pb?.["21k"] || "-"}</div></div>
     <div class="info-chip"><div class="info-label">PB 42K</div><div class="info-val">${u.pb?.["42k"] || "-"}</div></div>
   `;
 
-  // ==========================
-  // 📊 โหลด run data
-  // ==========================
+  // 📊 Load Runs
   const runSnap = await getDocs(
     query(collection(db,"runs"), where("userId","==",uid))
   );
 
-  const days = {};
+  const runs = [];
+  runSnap.forEach(r => runs.push({ id: r.id, ...r.data() }));
+  runs.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
   const now = new Date();
 
+  // 1) Daily Mileage (30 days) + 30d KPIs
+  const days = {};
   for(let i=29;i>=0;i--){
-    const d = new Date();
+    const d = new Date(now);
     d.setDate(now.getDate() - i);
-    const key = d.toISOString().split("T")[0];
-    days[key] = 0;
+    days[formatLocalISO(d)] = 0;
   }
 
-  runSnap.forEach(r=>{
-    const d = r.data();
-    if(days[d.date] !== undefined){
-      days[d.date] += d.distance || 0;
+  let total30d = 0;
+  let runCount30d = 0;
+  let effortSum30d = 0;
+  let effortCount30d = 0;
+
+  // 2) Workout Type Breakdown (km)
+  const typeKm = { easy: 0, tempo: 0, interval: 0, longrun: 0, other: 0 };
+
+  // 3) Weekly Volume (8 weeks)
+  const thisMon = getMonday(now);
+  const weekBuckets = [];
+  for (let w = 7; w >= 0; w--) {
+    const start = new Date(thisMon);
+    start.setDate(thisMon.getDate() - w * 7);
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6);
+    weekBuckets.push({
+      startStr: formatLocalISO(start),
+      endStr: formatLocalISO(end),
+      label: `${String(start.getDate()).padStart(2,"0")}/${String(start.getMonth()+1).padStart(2,"0")}`,
+      km: 0
+    });
+  }
+
+  runs.forEach(d => {
+    if (!d.date) return;
+    const km = Number(d.distance || 0);
+
+    // 30 days
+    if (days[d.date] !== undefined) {
+      days[d.date] += km;
+      total30d += km;
+      runCount30d++;
+      if (d.effort) {
+        effortSum30d += Number(d.effort);
+        effortCount30d++;
+      }
+    }
+
+    // Type breakdown
+    const t = (d.type || "").toLowerCase();
+    if (typeKm[t] !== undefined) typeKm[t] += km;
+    else typeKm.other += km;
+
+    // Weekly buckets
+    for (const b of weekBuckets) {
+      if (d.date >= b.startStr && d.date <= b.endStr) {
+        b.km += km;
+        break;
+      }
     }
   });
 
-  const labels = Object.keys(days);
-  const data = Object.values(days);
+  // Update KPI Cards
+  const curWeekKm = weekBuckets[7].km;
+  const prevWeekKm = weekBuckets[6].km;
+  document.getElementById("kpi30d").innerText = `${total30d.toFixed(1)} KM`;
+  document.getElementById("kpiRunCount").innerText = `${runCount30d} ครั้งใน 30 วัน`;
+  document.getElementById("kpiThisWeek").innerText = `${curWeekKm.toFixed(1)} KM`;
+  document.getElementById("kpiPrevWeek").innerText = `สัปดาห์ก่อน ${prevWeekKm.toFixed(1)} KM`;
+  document.getElementById("kpiAvgEffort").innerText =
+    effortCount30d > 0 ? `${(effortSum30d / effortCount30d).toFixed(1)} / 10` : "-";
 
+  if (prevWeekKm > 0) {
+    const pct = ((curWeekKm - prevWeekKm) / prevWeekKm) * 100;
+    const sign = pct > 0 ? "+" : "";
+    document.getElementById("kpiChangePct").innerText = `${sign}${pct.toFixed(0)}%`;
+    document.getElementById("kpiRuleBadge").innerHTML = pct > 10
+      ? `<span class="rule-badge warn">⚠️ เพิ่มเกิน 10% (ระวังบาดเจ็บ)</span>`
+      : `<span class="rule-badge safe">✅ อยู่ในเกณฑ์ปลอดภัย</span>`;
+  } else {
+    document.getElementById("kpiChangePct").innerText = curWeekKm > 0 ? "New" : "0%";
+    document.getElementById("kpiRuleBadge").innerHTML = `<span class="rule-badge safe">เริ่มต้นเก็บระยะ</span>`;
+  }
+
+  // 📊 Render Weekly Volume Bar Chart (with 10% Rule color coding)
+  const weeklyColors = weekBuckets.map((b, i) => {
+    if (i > 0 && weekBuckets[i - 1].km > 0 && b.km > weekBuckets[i - 1].km * 1.1) {
+      return "#f97316"; // >10% jump alert
+    }
+    return i === weekBuckets.length - 1 ? "#0ea5e9" : "#2563eb";
+  });
+
+  new Chart(document.getElementById("weeklyChart").getContext("2d"), {
+    type: "bar",
+    data: {
+      labels: weekBuckets.map(b => `W ${b.label}`),
+      datasets: [{
+        label: "ระยะสะสมรายสัปดาห์ (KM)",
+        data: weekBuckets.map(b => Number(b.km.toFixed(1))),
+        backgroundColor: weeklyColors,
+        borderRadius: 10,
+        maxBarThickness: 48
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: "#475569", font: { weight: "600" } } },
+        y: { beginAtZero: true, grid: { color: "#e6effc" }, ticks: { color: "#64748b" } }
+      }
+    }
+  });
+
+  // 📈 Render 30-day Daily Mileage Line Chart
   const ctx = document.getElementById("chart").getContext("2d");
-  const gradient = ctx.createLinearGradient(0, 0, 0, 280);
+  const gradient = ctx.createLinearGradient(0, 0, 0, 260);
   gradient.addColorStop(0, "rgba(37, 99, 235, 0.28)");
   gradient.addColorStop(1, "rgba(14, 165, 233, 0.01)");
 
   new Chart(ctx, {
     type: "line",
     data: {
-      labels: labels,
+      labels: Object.keys(days),
       datasets: [{
         label: "ระยะทาง (km)",
-        data: data,
+        data: Object.values(days),
         borderColor: "#2563eb",
         backgroundColor: gradient,
         borderWidth: 3,
         pointBackgroundColor: "#ffffff",
         pointBorderColor: "#2563eb",
         pointBorderWidth: 2,
-        pointRadius: 3.5,
+        pointRadius: 3,
         pointHoverRadius: 6,
         fill: true,
         tension: 0.35
@@ -244,29 +620,78 @@ onAuthStateChanged(auth, async(user)=>{
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: "#64748b", maxTicksLimit: 7 } },
+        y: { beginAtZero: true, grid: { color: "#e6effc" }, ticks: { color: "#64748b" } }
+      }
+    }
+  });
+
+  // 🎯 Render Workout Type Breakdown Doughnut Chart
+  const typeEntries = [
+    { label: "Easy", val: typeKm.easy, color: "#10b981" },
+    { label: "Long Run", val: typeKm.longrun, color: "#2563eb" },
+    { label: "Tempo", val: typeKm.tempo, color: "#f97316" },
+    { label: "Interval", val: typeKm.interval, color: "#ef4444" }
+  ];
+  if (typeKm.other > 0) {
+    typeEntries.push({ label: "Other", val: typeKm.other, color: "#64748b" });
+  }
+
+  new Chart(document.getElementById("typeChart").getContext("2d"), {
+    type: "doughnut",
+    data: {
+      labels: typeEntries.map(e => `${e.label} (${e.val.toFixed(1)} km)`),
+      datasets: [{
+        data: typeEntries.map(e => Number(e.val.toFixed(1))),
+        backgroundColor: typeEntries.map(e => e.color),
+        borderWidth: 3,
+        borderColor: "#ffffff"
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "62%",
       plugins: {
         legend: {
-          display: true,
-          labels: {
-            color: "#334155",
-            font: { weight: "600" }
-          }
-        }
-      },
-      scales: {
-        x: {
-          grid: { display: false },
-          ticks: { color: "#64748b", maxTicksLimit: 8 }
-        },
-        y: {
-          beginAtZero: true,
-          grid: { color: "#e6effc" },
-          ticks: { color: "#64748b" }
+          position: "bottom",
+          labels: { color: "#334155", padding: 12, font: { weight: "600", size: 12 } }
         }
       }
     }
   });
 
+  // 🧾 Render Recent Runs Table
+  const tbody = document.getElementById("recentRunsBody");
+  const recent = runs.slice(0, 15);
+  if (recent.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">ยังไม่มีประวัติการส่งผลวิ่ง</td></tr>`;
+  } else {
+    tbody.innerHTML = recent.map(r => {
+      const t = (r.type || "other").toLowerCase();
+      const tagClass = ["easy","interval","tempo","longrun"].includes(t) ? `tag-${t}` : "tag-other";
+      const highEffort = Number(r.effort || 0) >= 9;
+      return `
+        <tr>
+          <td style="white-space:nowrap; font-weight:700; color:var(--text-primary);">${escapeHtml(r.date || "-")}</td>
+          <td><span class="type-tag ${tagClass}">${escapeHtml(r.type || "-")}</span></td>
+          <td style="font-weight:700;">${Number(r.distance || 0).toFixed(1)} km</td>
+          <td>${escapeHtml(r.avg_pace || "-")}</td>
+          <td><span class="effort-pill ${highEffort ? "high" : ""}">${escapeHtml(r.effort || "-")}/10</span></td>
+          <td>
+            ${r.note ? `<div>📝 ${escapeHtml(r.note)}</div>` : ""}
+            ${r.coach_feedback ? `<div style="margin-top:4px; color:var(--blue-700); font-weight:600;">💬 โค้ช: ${escapeHtml(r.coach_feedback)}</div>` : ""}
+            <div style="margin-top:4px; font-size:12px;">
+              ${r.imgLink ? `<a href="${escapeHtml(r.imgLink)}" target="_blank" style="color:var(--blue-600); font-weight:700;">🖼️ รูป</a> ` : ""}
+              ${r.link ? `<a href="${escapeHtml(r.link)}" target="_blank" style="color:var(--blue-600); font-weight:700;">🔗 ลิงก์</a>` : ""}
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
 });
 </script>
 

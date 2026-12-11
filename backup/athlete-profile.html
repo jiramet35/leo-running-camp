@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Athlete Profile • Leo Running Camp</title>
+<link rel="stylesheet" href="theme.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  .profile-hero {
+    background: var(--grad-hero);
+    color: #ffffff;
+    border-radius: var(--radius-xl);
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .profile-hero::after {
+    content: "";
+    position: absolute;
+    right: -40px;
+    top: -40px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .profile-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .profile-hero h2 {
+    margin: 0 0 18px;
+    font-size: clamp(22px, 3vw, 28px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+  }
+
+  .info-chip {
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+
+  .info-chip .info-label {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+  }
+
+  .info-chip .info-val {
+    font-size: 17px;
+    font-weight: 800;
+    margin-top: 2px;
+    color: #ffffff;
+  }
+
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    min-height: 280px;
+    margin-top: 12px;
+  }
+</style>
+</head>
+
+<body>
+
+<nav class="app-navbar">
+  <div class="app-navbar-inner">
+    <a href="coach.html" class="brand">
+      <div class="brand-icon">🏃</div>
+      <div class="brand-text">
+        Leo Running Camp
+        <span>Athlete Profile</span>
+      </div>
+    </a>
+    <div class="nav-actions">
+      <a href="coach.html" class="nav-link">← กลับหน้า Coach</a>
+      <a href="assign-trainning.html" class="nav-link primary">➕ สร้างโปรแกรม</a>
+    </div>
+  </div>
+</nav>
+
+<main class="page-wrap narrow">
+
+  <section class="profile-hero">
+    <div class="profile-hero-badge">👤 ข้อมูลนักกีฬา</div>
+    <h2 id="name">กำลังโหลดข้อมูล...</h2>
+    <div class="info-grid" id="info"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-title-row">
+      <div>
+        <h3 class="section-title">📈 Mileage (30 วันล่าสุด)</h3>
+        <p class="section-subtitle">ระยะทางสะสมรายวันตลอด 30 วันที่ผ่านมา (หน่วย: กิโลเมตร)</p>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="chart"></canvas>
+    </div>
+  </section>
+
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } 
+from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDQ73R5g8CQyC76nKW9rPCCTwHm8ZRJaQw",
+  authDomain: "leo-running-camp.firebaseapp.com",
+  projectId: "leo-running-camp",
+  storageBucket: "leo-running-camp.firebasestorage.app",
+  messagingSenderId: "145488848267",
+  appId: "1:145488848267:web:e8daabea6061c818fb7b8e",
+  measurementId: "G-5FCB6D998V"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// 🔥 get uid from URL
+const params = new URLSearchParams(window.location.search);
+const uid = params.get("uid");
+
+if(!uid){
+  alert("ไม่พบ athlete");
+}
+
+// ==========================
+// 👤 โหลดข้อมูลนักกีฬา
+// ==========================
+onAuthStateChanged(auth, async(user)=>{
+  if(!user){
+    location.href = "login.html";
+    return;
+  }
+
+  // 🔥 get uid from URL
+  const params = new URLSearchParams(window.location.search);
+  const uid = params.get("uid");
+
+  if(!uid){
+    alert("ไม่พบ athlete");
+    return;
+  }
+
+  // ==========================
+  // 👤 โหลดข้อมูลนักกีฬา
+  // ==========================
+  const userSnap = await getDoc(doc(db,"users",uid));
+  const u = userSnap.data();
+
+  document.getElementById("name").innerText =
+    `${u.athlete_name} ${u.athlete_last_name} (${u.athlete_nick_name})`;
+
+  document.getElementById("info").innerHTML = `
+    <div class="info-chip"><div class="info-label">น้ำหนัก</div><div class="info-val">${u.weight} kg</div></div>
+    <div class="info-chip"><div class="info-label">ส่วนสูง</div><div class="info-val">${u.height} cm</div></div>
+    <div class="info-chip"><div class="info-label">PB 5K</div><div class="info-val">${u.pb?.["5k"] || "-"}</div></div>
+    <div class="info-chip"><div class="info-label">PB 10K</div><div class="info-val">${u.pb?.["10k"] || "-"}</div></div>
+    <div class="info-chip"><div class="info-label">PB 21K</div><div class="info-val">${u.pb?.["21k"] || "-"}</div></div>
+    <div class="info-chip"><div class="info-label">PB 42K</div><div class="info-val">${u.pb?.["42k"] || "-"}</div></div>
+  `;
+
+  // ==========================
+  // 📊 โหลด run data
+  // ==========================
+  const runSnap = await getDocs(
+    query(collection(db,"runs"), where("userId","==",uid))
+  );
+
+  const days = {};
+  const now = new Date();
+
+  for(let i=29;i>=0;i--){
+    const d = new Date();
+    d.setDate(now.getDate() - i);
+    const key = d.toISOString().split("T")[0];
+    days[key] = 0;
+  }
+
+  runSnap.forEach(r=>{
+    const d = r.data();
+    if(days[d.date] !== undefined){
+      days[d.date] += d.distance || 0;
+    }
+  });
+
+  const labels = Object.keys(days);
+  const data = Object.values(days);
+
+  const ctx = document.getElementById("chart").getContext("2d");
+  const gradient = ctx.createLinearGradient(0, 0, 0, 280);
+  gradient.addColorStop(0, "rgba(37, 99, 235, 0.28)");
+  gradient.addColorStop(1, "rgba(14, 165, 233, 0.01)");
+
+  new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: labels,
+      datasets: [{
+        label: "ระยะทาง (km)",
+        data: data,
+        borderColor: "#2563eb",
+        backgroundColor: gradient,
+        borderWidth: 3,
+        pointBackgroundColor: "#ffffff",
+        pointBorderColor: "#2563eb",
+        pointBorderWidth: 2,
+        pointRadius: 3.5,
+        pointHoverRadius: 6,
+        fill: true,
+        tension: 0.35
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: true,
+          labels: {
+            color: "#334155",
+            font: { weight: "600" }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { color: "#64748b", maxTicksLimit: 8 }
+        },
+        y: {
+          beginAtZero: true,
+          grid: { color: "#e6effc" },
+          ticks: { color: "#64748b" }
+        }
+      }
+    }
+  });
+
+});
+</script>
+
+</body>
+</html>

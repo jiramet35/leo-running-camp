@@ -3,8 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.json">
 <title>Athlete Dashboard • Leo Running Camp</title>
 <link rel="stylesheet" href="theme.css">
+<script src="app-utils.js"></script>
 
 <!-- 📅 FullCalendar -->
 <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
@@ -17,7 +20,7 @@
     color: #ffffff;
     border-radius: var(--radius-xl);
     padding: 26px 28px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
     box-shadow: var(--shadow-lg);
     position: relative;
     overflow: hidden;
@@ -39,34 +42,67 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     margin-bottom: 18px;
     flex-wrap: wrap;
+  }
+
+  .hero-identity {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .hero-avatar {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid rgba(255, 255, 255, 0.75);
+    background: #ffffff;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+    flex-shrink: 0;
   }
 
   .hero-top h3 {
     margin: 0;
     font-size: 20px;
     font-weight: 800;
-    display: flex;
-    align-items: center;
-    gap: 8px;
   }
 
-  .hero-chip {
+  .hero-sub {
+    font-size: 12.5px;
+    color: rgba(219, 234, 254, 0.92);
+    margin-top: 2px;
+  }
+
+  .hero-edit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
     background: rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-edit-btn:hover {
+    background: rgba(255, 255, 255, 0.28);
+    transform: translateY(-1px);
   }
 
   /* Profile Items */
   .profile {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
   }
 
   .profile > div {
@@ -74,7 +110,7 @@
     backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 14px;
-    padding: 12px 14px;
+    padding: 11px 14px;
   }
 
   .profile .label {
@@ -84,17 +120,166 @@
   }
 
   .profile .value {
-    font-size: 16px;
+    font-size: 15.5px;
     font-weight: 800;
     color: #ffffff;
     margin-top: 2px;
   }
 
+  /* Today + Countdown Grid */
+  .highlights-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .today-card {
+    background: #ffffff;
+    border: 1.5px solid var(--blue-200);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .today-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .today-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--blue-50);
+    color: var(--blue-700);
+    border: 1px solid var(--blue-200);
+  }
+
+  .today-pill.done {
+    background: var(--success-soft);
+    color: #047857;
+    border-color: #a7f3d0;
+  }
+
+  .today-pill.pending {
+    background: var(--warning-soft);
+    color: #b45309;
+    border-color: #fde68a;
+  }
+
+  .today-body h4 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .today-detail {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+
+  .today-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .today-tag {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    color: var(--blue-800);
+  }
+
+  .today-footer {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .today-footer .btn-primary-blue,
+  .today-footer .btn-outline-blue {
+    width: auto;
+    padding: 10px 18px;
+    font-size: 13.5px;
+  }
+
+  /* Race Countdown Card */
+  .countdown-card {
+    background: linear-gradient(145deg, #ffffff 0%, #eff6ff 100%);
+    border: 1.5px solid var(--blue-200);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .countdown-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .countdown-days {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .countdown-days strong {
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1;
+    background: var(--grad-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .countdown-days span {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--blue-800);
+  }
+
+  .countdown-race-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 2px 0;
+  }
+
+  .countdown-race-meta {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
   /* KPI Stats Grid */
   .stats-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
     margin-bottom: 20px;
   }
 
@@ -102,11 +287,11 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    padding: 20px;
+    padding: 18px;
     box-shadow: var(--shadow-md);
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 14px;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
 
@@ -116,26 +301,27 @@
   }
 
   .stat-icon {
-    width: 48px;
-    height: 48px;
+    width: 46px;
+    height: 46px;
     border-radius: 14px;
     background: var(--blue-50);
     color: var(--blue-600);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 22px;
+    font-size: 21px;
     flex-shrink: 0;
     border: 1px solid var(--blue-100);
   }
 
   .stat-meta {
     min-width: 0;
+    flex: 1;
   }
 
   .stat-meta .stat-title {
-    font-size: 12.5px;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 700;
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -144,13 +330,13 @@
   .stat-meta .stat-num {
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    gap: 5px;
     margin-top: 2px;
   }
 
   .stat-meta h1 {
     margin: 0;
-    font-size: 28px;
+    font-size: 26px;
     font-weight: 800;
     color: var(--blue-700);
     line-height: 1.1;
@@ -158,9 +344,16 @@
   }
 
   .stat-meta small {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     color: var(--text-light);
+  }
+
+  .stat-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    font-weight: 600;
   }
 
   /* Calendar Card */
@@ -215,7 +408,7 @@
   }
 
   #modalBody p {
-    margin: 8px 0;
+    margin: 7px 0;
     font-size: 14px;
     color: var(--text-secondary);
   }
@@ -260,6 +453,18 @@
 
   #modalContent button.edit-btn:hover {
     background: var(--blue-100);
+  }
+
+  #modalContent button.delete-race-btn {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1.5px solid #fecaca;
+  }
+
+  #modalContent button.delete-race-btn:hover {
+    background: #ef4444;
+    color: #ffffff;
+    border-color: #ef4444;
   }
 
   #modalContent button.btn-close-modal {
@@ -358,7 +563,16 @@
     background: #e2e8f0;
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 960px) {
+    .highlights-grid {
+      grid-template-columns: 1fr;
+    }
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
     .stats-grid {
       grid-template-columns: 1fr;
     }
@@ -382,6 +596,8 @@
     </a>
     <div class="nav-actions">
       <a href="runs-activities.html" class="nav-link primary">➕ ส่งผลซ้อม</a>
+      <a href="edit-profile.html" class="nav-link">⚙️ แก้ไขโปรไฟล์</a>
+      <a href="vdot-training-paces.html" class="nav-link">🎯 VDOT & Threshold</a>
       <a href="run_pace_calculator.html" class="nav-link">⏱️ Pace Calculator</a>
       <button class="nav-link danger" onclick="signOutUser()">ออกจากระบบ</button>
     </div>
@@ -393,13 +609,49 @@
   <!-- 👤 PROFILE -->
   <section class="athlete-hero">
     <div class="hero-top">
-      <h3>👤 ข้อมูลนักกีฬา</h3>
-      <span class="hero-chip">Leo Running Camp Athlete</span>
+      <div class="hero-identity">
+        <img
+          id="heroAvatar"
+          class="hero-avatar"
+          src="https://res.cloudinary.com/den5wregs/image/upload/v1777972398/avatar_6858562_rukcrr.png"
+          alt="รูปนักกีฬา"
+        >
+        <div>
+          <h3 id="heroName">👤 ข้อมูลนักกีฬา</h3>
+          <div class="hero-sub">Leo Running Camp Athlete</div>
+        </div>
+      </div>
+      <a href="edit-profile.html" class="hero-edit-btn">✏️ แก้ไขโปรไฟล์ & PB</a>
     </div>
     <div class="profile" id="profile"></div>
   </section>
 
-  <!-- Run Stat -->
+  <!-- 🔥 TODAY WORKOUT + RACE COUNTDOWN -->
+  <section class="highlights-grid">
+    <div class="today-card" id="todayWorkoutCard">
+      <div class="today-head">
+        <span class="today-pill">🔥 โปรแกรมซ้อมวันนี้</span>
+        <span class="today-pill" id="todayStatusBadge">กำลังโหลด...</span>
+      </div>
+      <div class="today-body" id="todayWorkoutBody">
+        <h4>กำลังโหลดตารางวันนี้...</h4>
+        <div class="today-detail">กรุณารอสักครู่</div>
+      </div>
+      <div class="today-footer" id="todayWorkoutActions"></div>
+    </div>
+
+    <div class="countdown-card" id="raceCountdownCard">
+      <div class="countdown-top">
+        <span class="today-pill">🏁 Race Countdown</span>
+        <button class="btn-ghost" style="padding:5px 10px; font-size:12px;" onclick="openRaceModal(new Date().toISOString().split('T')[0])">➕ เพิ่มวันแข่ง</button>
+      </div>
+      <div id="raceCountdownBody">
+        <div class="countdown-race-meta">กำลังตรวจสอบวันแข่งถัดไป...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Run Stats + Compliance -->
   <section class="stats-grid">
     <div class="stat-card">
       <div class="stat-icon">🏅</div>
@@ -424,6 +676,16 @@
         <div class="stat-num"><h1 id="weekMileage">0</h1><small>KM</small></div>
       </div>
     </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">🎯</div>
+      <div class="stat-meta">
+        <div class="stat-title">Weekly Compliance</div>
+        <div class="stat-num"><h1 id="compliancePercent">0%</h1></div>
+        <div class="compliance-track"><div class="compliance-fill" id="complianceBar" style="width:0%;"></div></div>
+        <div class="stat-sub" id="complianceDetail">สัปดาห์นี้ 0/0 วัน • เดือนนี้ 0%</div>
+      </div>
+    </div>
   </section>
 
   <!-- 📅 CALENDAR -->
@@ -431,9 +693,9 @@
     <div class="card-title-row">
       <div>
         <h3 class="section-title">📅 ปฏิทินการฝึกซ้อม</h3>
-        <p class="section-subtitle">คลิกที่รายการซ้อมเพื่อดูรายละเอียด/ส่งผล หรือคลิกที่วันที่เพื่อเพิ่มวันแข่ง</p>
+        <p class="section-subtitle">คลิกที่รายการซ้อมเพื่อดูรายละเอียด/ฟีดแบ็กโค้ช หรือคลิกที่วันที่เพื่อเพิ่มวันแข่ง</p>
       </div>
-      <div class="calendar-tip">🏁 คลิกวันที่เพื่อเพิ่มวันแข่ง</div>
+      <div class="calendar-tip">🏁 คลิกวันที่เพื่อเพิ่มวันแข่ง • คลิกวันแข่งเพื่อแก้ไข/ลบ</div>
     </div>
 
     <div class="legend-bar">
@@ -460,11 +722,11 @@
   </div>
 </div>
 
-<!-- Modal Race -->
+<!-- Modal Race (Add / Edit) -->
 <div id="raceModal" style="display:none;">
   <div class="modal-box">
 
-    <h3>🏁 เพิ่มวันแข่ง</h3>
+    <h3 id="raceModalHeading">🏁 เพิ่มวันแข่ง</h3>
 
     <div class="form-group">
       <label for="raceDate">วันที่</label>
@@ -493,7 +755,7 @@
 
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeRaceModal()">ยกเลิก</button>
-      <button class="btn btn-primary" onclick="saveRace()">บันทึก</button>
+      <button class="btn btn-primary" id="raceSaveBtn" onclick="saveRace()">บันทึก</button>
     </div>
 
   </div>
@@ -510,7 +772,9 @@ import {
   query,
   where,
   getDocs,
-  addDoc
+  addDoc,
+  updateDoc,
+  deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -527,7 +791,25 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const profileEl = document.getElementById("profile");
+const DEFAULT_AVATAR = "https://res.cloudinary.com/den5wregs/image/upload/v1777972398/avatar_6858562_rukcrr.png";
+
 let currentUser = null;
+let editingRaceId = null;
+
+function formatLocalISO(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function escapeHtml(str = "") {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
 
 onAuthStateChanged(auth, async(user)=>{
     currentUser = user;
@@ -538,14 +820,19 @@ onAuthStateChanged(auth, async(user)=>{
 
     // 👤 โหลด profile
     const userSnap = await getDoc(doc(db,"users",user.uid));
-    const u = userSnap.data();
+    const u = userSnap.data() || {};
+
+    document.getElementById("heroAvatar").src = u.athlete_img || DEFAULT_AVATAR;
+    document.getElementById("heroName").innerText =
+      `${u.athlete_name || ""} ${u.athlete_last_name || ""} (${u.athlete_nick_name || "-"})`;
 
     profileEl.innerHTML = `
-      <div><div class="label">ชื่อ</div><div class="value">${u.athlete_name}</div></div>
-      <div><div class="label">นามสกุล</div><div class="value">${u.athlete_last_name}</div></div>
-      <div><div class="label">ชื่อเล่น</div><div class="value">${u.athlete_nick_name}</div></div>
-      <div><div class="label">ส่วนสูง</div><div class="value">${u.height} cm</div></div>
-      <div><div class="label">น้ำหนัก</div><div class="value">${u.weight} kg</div></div>
+      <div><div class="label">ส่วนสูง</div><div class="value">${u.height || "-"} cm</div></div>
+      <div><div class="label">น้ำหนัก</div><div class="value">${u.weight || "-"} kg</div></div>
+      <div><div class="label">PB 5K</div><div class="value">${u.pb?.["5k"] || "-"}</div></div>
+      <div><div class="label">PB 10K</div><div class="value">${u.pb?.["10k"] || "-"}</div></div>
+      <div><div class="label">PB 21K</div><div class="value">${u.pb?.["21k"] || "-"}</div></div>
+      <div><div class="label">PB 42K</div><div class="value">${u.pb?.["42k"] || "-"}</div></div>
     `;
 
     // 📅 โหลด programs
@@ -554,199 +841,293 @@ onAuthStateChanged(auth, async(user)=>{
       where("athleteId","==",user.uid)
     );
 
-    //snap docs
     const snap = await getDocs(q);
 
     let events = [];
+    const scheduledRunDates = new Map(); // dateStr -> run event
+    const scheduledWeightDates = new Map(); // dateStr -> weight note
+    const restDates = new Set();
+
     snap.forEach(docSnap=>{
         const p = docSnap.data();
         const start = new Date(p.startDate);
-
         const daysMap = ["sun","mon","tue","wed","thu","fri","sat"];
 
-        Object.entries(p.schedule).forEach(([dayKey,val])=>{
-
+        Object.entries(p.schedule || {}).forEach(([dayKey,val])=>{
           const dayIndex = daysMap.indexOf(dayKey);
           if(dayIndex === -1) return;
 
           const d = new Date(start);
-          d.setDate(start.getDate() + ((dayIndex+6)%7)); // map mon start
+          d.setDate(start.getDate() + ((dayIndex+6)%7));
+          const dateStr = d.toISOString().split("T")[0];
 
-    const dateStr = d.toISOString().split("T")[0];
+          // 🟢 RUN EVENT
+          if (val.type && val.type !== "rest") {
+            const ev = {
+              title: "🏃 " + val.type + " [" + (val.detail || "") + (val.note ? " " + val.note : "") + "]",
+              start: dateStr,
+              classNames: [val.type],
+              extendedProps: {
+                category: "run",
+                type: val.type,
+                detail: val.detail || "",
+                dist : val.dist || "",
+                note: val.note || ""
+              }
+            };
+            events.push(ev);
+            scheduledRunDates.set(dateStr, ev);
+          }
 
-    // 🟢 RUN EVENT
-    if (val.type && val.type !== "rest") {
-      events.push({
-        title: "🏃 " + val.type + " [" + val.detail + val.note + "]",
-        start: dateStr,
-        classNames: [val.type],
+          // ⚪ REST
+          if (val.type === "rest") {
+            restDates.add(dateStr);
+            events.push({
+              title: "😴 Rest",
+              start: dateStr,
+              classNames: ["rest"],
+              extendedProps: {
+                category: "rest"
+              }
+            });
+          }
 
-        extendedProps: {
-          category: "run",
-          type: val.type,
-          detail: val.detail,
-          dist : val.dist,
-          note: val.note
-        }
-      });
-    }
-
-    // ⚪ REST (optional)
-    if (val.type === "rest") {
-      events.push({
-        title: "😴 Rest",
-        start: dateStr,
-        classNames: ["rest"],
-        extendedProps: {
-          category: "rest"
-        }
-      });
-    }
-
-    // 🏋️ WEIGHT EVENT
-      if (val.weight) {
-        events.push({
-          title: "🏋️ เวท",
-          start: dateStr,
-          classNames: ["weight"],
-
-          extendedProps: {
-            category: "weight",
-            detail: val.weight_note || ""
+          // 🏋️ WEIGHT EVENT
+          if (val.weight) {
+            scheduledWeightDates.set(dateStr, val.weight_note || "เวทเทรนนิ่งตามแผน");
+            events.push({
+              title: "🏋️ เวท",
+              start: dateStr,
+              classNames: ["weight"],
+              extendedProps: {
+                category: "weight",
+                detail: val.weight_note || ""
+              }
+            });
           }
         });
-      }
     });
 
-  });
-
-  //Runs Activities snap
+    // Runs Activities snap
     const q_run_activities = query(
       collection(db,"runs"),
       where("userId","==",user.uid)
     );
-    //snap docs
     const snap_run_activities = await getDocs(q_run_activities);
-    snap_run_activities.forEach(doc => {
-      const data = doc.data();
-      const runId = doc.id;
-      // normalize date ให้ตรง format กัน
-      const runDate = new Date(data.date).toISOString().split("T")[0];
-      // หา event ของวันนั้น (เฉพาะ category run)
+
+    const submittedRunDates = new Set();
+    let totalKm = 0;
+    let monthKm = 0;
+    let weekKm = 0;
+
+    const now = new Date();
+    const todayStr = formatLocalISO(now);
+    const startOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diffToMon = (startOfWeek.getDay() + 6) % 7;
+    startOfWeek.setDate(startOfWeek.getDate() - diffToMon);
+    const endOfWeek = new Date(startOfWeek);
+    endOfWeek.setDate(startOfWeek.getDate() + 6);
+
+    const startOfWeekStr = formatLocalISO(startOfWeek);
+    const endOfWeekStr = formatLocalISO(endOfWeek);
+
+    let todayRunDoc = null;
+
+    snap_run_activities.forEach(docSnap => {
+      const data = docSnap.data();
+      const runId = docSnap.id;
+      if (!data.date) return;
+
+      const runDateStr = new Date(data.date).toISOString().split("T")[0];
+      submittedRunDates.add(runDateStr);
+
+      if (runDateStr === todayStr) {
+        todayRunDoc = { id: runId, ...data };
+      }
+
+      // Mileage calculation
+      const runDateObj = new Date(runDateStr + "T00:00:00");
+      const km = Number(data.distance || 0);
+      totalKm += km;
+      if (runDateObj.getMonth() === now.getMonth() && runDateObj.getFullYear() === now.getFullYear()) {
+        monthKm += km;
+      }
+      if (runDateStr >= startOfWeekStr && runDateStr <= endOfWeekStr) {
+        weekKm += km;
+      }
+
+      // Merge into calendar run event
       const found = events.find(ev =>
-        ev.start === runDate &&
+        ev.start === runDateStr &&
         ev.extendedProps?.category === "run"
       );
 
-    if (!found) return; 
-    if (found) {
-      const dist = Number(found.extendedProps.dist) || 0;     // ระยะตามแผน
-      const real_dist = Number(data.distance) || 0;           // ระยะที่วิ่งจริง
-      
-      // กัน title ซ้ำ prefix
-      found.title = found.title.replace(/^[✅❌]\s*/, "");
-      const percent = Math.round((real_dist / dist) * 100);
-      if (dist > 0 && real_dist < dist) {
-        // ❌ วิ่งไม่ถึง
-        found.title = `❌ ${percent}% ` + found.title;
+      if (!found) return;
 
+      const dist = Number(found.extendedProps.dist) || 0;
+      const real_dist = Number(data.distance) || 0;
+
+      found.title = found.title.replace(/^[✅❌]\s*/, "");
+      const percent = dist > 0 ? Math.round((real_dist / dist) * 100) : 100;
+
+      if (dist > 0 && real_dist < dist) {
+        found.title = `❌ ${percent}% ` + found.title;
         found.extendedProps.completed = false;
         found.extendedProps.percent = percent;
-        // เปลี่ยนสี
         found.classNames = [...(found.classNames || []), "failed"];
-
       } else {
-        // ✅ วิ่งถึง/เกิน
         found.title = "✅ " + found.title;
         found.extendedProps.completed = true;
-        found.extendedProps.percent = 100;
-        found.extendedProps.imgLink = data.imgLink;
+        found.extendedProps.percent = Math.min(100, percent);
         found.classNames = [...(found.classNames || []), "completed"];
       }
 
-      // เก็บค่าจริงไว้แสดงตอนกดดู
+      found.extendedProps.imgLink = data.imgLink || "";
       found.extendedProps.real_distance = real_dist;
-
-      //Doc id
-      found.extendedProps.docId = runId; 
-    }
-
-      // ✅ mark completed
-      found.extendedProps.completed = true;
-
-      // ✅ merge ข้อมูล run activity เข้าไป
-      found.extendedProps.distance = data.distance || '';
-      found.extendedProps.effort = data.effort || '';
-      found.extendedProps.pace = data.avg_pace || '';
-      found.extendedProps.runs_note = data.note || ''; // กันชนกับ note เดิม
-      
+      found.extendedProps.docId = runId;
+      found.extendedProps.distance = data.distance || "";
+      found.extendedProps.effort = data.effort || "";
+      found.extendedProps.pace = data.avg_pace || "";
+      found.extendedProps.runs_note = data.note || "";
+      found.extendedProps.coach_feedback = data.coach_feedback || "";
     });
 
+    document.getElementById("totalMileage").innerText = totalKm.toFixed(1);
+    document.getElementById("monthMileage").innerText = monthKm.toFixed(1);
+    document.getElementById("weekMileage").innerText = weekKm.toFixed(1);
 
- //race snap
-  const raceSnap = await getDocs(
-    query(collection(db,"races"), where("athleteId","==",user.uid))
-  );
-    raceSnap.forEach(doc=>{
-      const r = doc.data();
+    // 📊 Weekly & Monthly Compliance %
+    let weekPlanned = 0, weekDone = 0;
+    let monthPlanned = 0, monthDone = 0;
+    const curMonthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+    scheduledRunDates.forEach((ev, dateStr) => {
+      if (dateStr >= startOfWeekStr && dateStr <= endOfWeekStr) {
+        weekPlanned++;
+        if (submittedRunDates.has(dateStr)) weekDone++;
+      }
+      if (dateStr.startsWith(curMonthPrefix)) {
+        monthPlanned++;
+        if (submittedRunDates.has(dateStr)) monthDone++;
+      }
+    });
+
+    const weekPct = weekPlanned > 0 ? Math.round((weekDone / weekPlanned) * 100) : 0;
+    const monthPct = monthPlanned > 0 ? Math.round((monthDone / monthPlanned) * 100) : 0;
+
+    document.getElementById("compliancePercent").innerText = `${weekPct}%`;
+    document.getElementById("complianceBar").style.width = `${weekPct}%`;
+    document.getElementById("complianceDetail").innerText =
+      `สัปดาห์นี้ ${weekDone}/${weekPlanned} วัน • เดือนนี้ ${monthPct}% (${monthDone}/${monthPlanned})`;
+
+    // 🔥 Render Today's Workout Card
+    const todayPlan = scheduledRunDates.get(todayStr);
+    const todayWeight = scheduledWeightDates.get(todayStr);
+    const isTodayRest = restDates.has(todayStr);
+    const todayStatusBadge = document.getElementById("todayStatusBadge");
+    const todayBody = document.getElementById("todayWorkoutBody");
+    const todayActions = document.getElementById("todayWorkoutActions");
+
+    if (todayPlan) {
+      const ep = todayPlan.extendedProps;
+      const done = Boolean(ep.docId);
+      todayStatusBadge.className = `today-pill ${done ? "done" : "pending"}`;
+      todayStatusBadge.innerText = done ? `✅ ส่งผลแล้ว (${ep.percent ?? 100}%)` : "⏳ รอส่งผลซ้อม";
+
+      todayBody.innerHTML = `
+        <h4>🏃 ${escapeHtml(ep.type.toUpperCase())}${ep.dist ? ` • ${escapeHtml(ep.dist)} KM` : ""}</h4>
+        <div class="today-detail">
+          ${escapeHtml(ep.detail || "ซ้อมตามตารางที่โค้ชกำหนด")}
+          ${ep.note ? `<br><span style="color:var(--text-muted)">📝 ${escapeHtml(ep.note)}</span>` : ""}
+        </div>
+        <div class="today-tags">
+          <span class="today-tag">📅 ${todayStr}</span>
+          ${todayWeight ? `<span class="today-tag">🏋️ เวท: ${escapeHtml(todayWeight)}</span>` : ""}
+          ${ep.coach_feedback ? `<span class="today-tag" style="background:#eff6ff;border-color:#93c5fd;">💬 มีฟีดแบ็กจากโค้ช</span>` : ""}
+        </div>
+      `;
+
+      todayActions.innerHTML = done
+        ? `<button class="btn-outline-blue" onclick="editRun('${ep.docId}')">✏️ แก้ไขผลซ้อมวันนี้</button>`
+        : `<button class="btn-primary-blue" onclick="goSubmit('${todayStr}')">🏃 ส่งผลซ้อมวันนี้</button>`;
+    } else if (isTodayRest) {
+      todayStatusBadge.className = "today-pill done";
+      todayStatusBadge.innerText = "😴 วันพักฟื้น";
+      todayBody.innerHTML = `
+        <h4>😴 Rest Day — วันพักผ่อน</h4>
+        <div class="today-detail">พักฟื้นกล้ามเนื้อ ยืดเหยียด และดื่มน้ำให้เพียงพอเพื่อพร้อมสำหรับการซ้อมวันถัดไป</div>
+        ${todayWeight ? `<div class="today-tags"><span class="today-tag">🏋️ เวท: ${escapeHtml(todayWeight)}</span></div>` : ""}
+      `;
+      todayActions.innerHTML = todayRunDoc
+        ? `<button class="btn-outline-blue" onclick="editRun('${todayRunDoc.id}')">✏️ แก้ไขผลวิ่งวันนี้</button>`
+        : `<button class="btn-outline-blue" onclick="goSubmit('${todayStr}')">➕ บันทึกผลวิ่งเพิ่มเติม</button>`;
+    } else {
+      todayStatusBadge.className = "today-pill";
+      todayStatusBadge.innerText = todayRunDoc ? "✅ บันทึกผลแล้ว" : "📅 ยังไม่มีตาราง";
+      todayBody.innerHTML = `
+        <h4>วันนี้ยังไม่มีโปรแกรมซ้อมในระบบ</h4>
+        <div class="today-detail">หากคุณออกไปวิ่งอิสระ สามารถบันทึกผลการวิ่งเพื่อสะสมระยะทางได้ทันที</div>
+        ${todayWeight ? `<div class="today-tags"><span class="today-tag">🏋️ เวท: ${escapeHtml(todayWeight)}</span></div>` : ""}
+      `;
+      todayActions.innerHTML = todayRunDoc
+        ? `<button class="btn-outline-blue" onclick="editRun('${todayRunDoc.id}')">✏️ แก้ไขผลวิ่งวันนี้</button>`
+        : `<button class="btn-primary-blue" onclick="goSubmit('${todayStr}')">➕ ส่งผลวิ่งวันนี้</button>`;
+    }
+
+    // 🏁 Race snap + Countdown
+    const raceSnap = await getDocs(
+      query(collection(db,"races"), where("athleteId","==",user.uid))
+    );
+
+    const upcomingRaces = [];
+    raceSnap.forEach(docSnap=>{
+      const r = docSnap.data();
+      const raceId = docSnap.id;
+
+      if (r.date && r.date >= todayStr) {
+        upcomingRaces.push({ id: raceId, ...r });
+      }
 
       events.push({
         title: "🏁 " + r.name,
         start: r.date,
         classNames: ["race-event"],
-
         extendedProps: {
           category: "race",
+          raceId: raceId,
           race_name : r.name,
           distance: r.distance,
-          note: r.note
+          note: r.note || ""
         }
       });
     });
 
-  //=================
-  // Run Mileage
-  //=================
-  const q_mileage = query(
-    collection(db, "runs"),
-    where("userId", "==", currentUser.uid)
-  );
+    upcomingRaces.sort((a, b) => a.date.localeCompare(b.date));
+    const countdownBody = document.getElementById("raceCountdownBody");
+    if (upcomingRaces.length > 0) {
+      const next = upcomingRaces[0];
+      const todayMidnight = new Date(todayStr + "T00:00:00");
+      const raceMidnight = new Date(next.date + "T00:00:00");
+      const diffDays = Math.round((raceMidnight - todayMidnight) / (1000 * 60 * 60 * 24));
 
-  const snapMileage = await getDocs(q_mileage);
-  let totalKm = 0;
-  let monthKm = 0;
-  let weekKm = 0;
+      countdownBody.innerHTML = `
+        <div class="countdown-days">
+          <strong>${diffDays === 0 ? "TODAY!" : diffDays}</strong>
+          <span>${diffDays === 0 ? "วันแข่งมาถึงแล้ว สู้ๆ 🏁" : "วันถึงวันแข่ง"}</span>
+        </div>
+        <div>
+          <div class="countdown-race-name">${escapeHtml(next.name)} (${escapeHtml(next.distance || "-")})</div>
+          <div class="countdown-race-meta">📅 ${escapeHtml(next.date)}${next.note ? ` • 🎯 ${escapeHtml(next.note)}` : ""}</div>
+        </div>
+      `;
+    } else {
+      countdownBody.innerHTML = `
+        <div class="countdown-race-name">ยังไม่ได้ตั้งเป้าหมายวันแข่ง</div>
+        <div class="countdown-race-meta">กดปุ่ม "➕ เพิ่มวันแข่ง" หรือคลิกวันที่บนปฏิทินเพื่อเริ่มนับถอยหลังสู่งานวิ่งถัดไป</div>
+      `;
+    }
 
-  const now = new Date();
-  const today = new Date();
-
-  const firstDay = new Date(today);
-  firstDay.setDate(today.getDate() - today.getDay());
-
-  snapMileage.forEach(doc => {
-      const d = doc.data();
-      if(!d.date) return;
-
-      const runDate = new Date(d.date);
-
-      totalKm += Number(d.distance || 0);
-      if(
-        runDate.getMonth() === now.getMonth() &&
-        runDate.getFullYear() === now.getFullYear()
-      ){
-        monthKm += Number(d.distance || 0);
-      }
-
-      if(runDate >= firstDay){
-        weekKm += Number(d.distance || 0);
-      }
-  });
-
-  document.getElementById("totalMileage").innerText = totalKm.toFixed(1);
-  document.getElementById("monthMileage").innerText = monthKm.toFixed(1);
-  document.getElementById("weekMileage").innerText = weekKm.toFixed(1);
-
-  const calendar = new FullCalendar.Calendar(document.getElementById("calendar"), {
+    const calendar = new FullCalendar.Calendar(document.getElementById("calendar"), {
       initialView: "dayGridMonth",
       height: "auto",
       events: events,
@@ -756,82 +1137,91 @@ onAuthStateChanged(auth, async(user)=>{
       eventClick: function(info) {
         const e = info.event;
         const cat = e.extendedProps.category;
-        console.log(e.extendedProps);
-        
         let content = "";
 
         if (cat === "run") {
+          const ep = e.extendedProps;
           content = `
-            <p><b>🏃 วิ่ง</b></p>
-            <p>ประเภท: ${e.extendedProps.type}</p>
-            <p>รายละเอียด: ${e.extendedProps.detail || "-"}</p>
-            <p>หมายเหตุ: ${e.extendedProps.note || "-"}</p>
+            <p><b>🏃 โปรแกรมวิ่ง</b></p>
+            <p>ประเภท: <b>${escapeHtml(ep.type)}</b></p>
+            <p>รายละเอียด: ${escapeHtml(ep.detail || "-")}</p>
+            <p>หมายเหตุ: ${escapeHtml(ep.note || "-")}</p>
 
-            <p><b>🏁 ผลการวิ่ง</b></p>
-            <p>ระยะทาง: ${e.extendedProps.distance || "-"}</p>
-            <p>ความหนัก (effort): ${e.extendedProps.effort || "-"}</p>
-            <p>หมายเหตุ: ${e.extendedProps.runs_note || "-"}</p>
+            <p style="margin-top:14px;"><b>🏁 ผลการวิ่ง</b></p>
+            <p>ระยะทาง: ${escapeHtml(ep.distance || "-")} ${ep.distance ? "km" : ""}</p>
+            <p>เพซเฉลี่ย: ${escapeHtml(ep.pace || "-")}</p>
+            <p>ความหนัก (Effort): ${escapeHtml(ep.effort || "-")}</p>
+            <p>หมายเหตุ: ${escapeHtml(ep.runs_note || "-")}</p>
 
-            ${e.extendedProps.percent 
-              ? `<p>ความสำเร็จ: ${e.extendedProps.percent}%</p>` 
+            ${ep.percent !== undefined
+              ? `<p>ความสำเร็จ: <b>${ep.percent}%</b></p>`
               : ""
             }
 
-            ${e.extendedProps.imgLink 
-              ? `<a href='${e.extendedProps.imgLink}' target='_blank'>🖼️ : รูปผลการวิ่ง </a>` 
+            ${ep.coach_feedback
+              ? `<div class="feedback-callout">
+                   <div class="feedback-callout-title">💬 ฟีดแบ็กจากโค้ช (Coach Feedback)</div>
+                   <div class="feedback-callout-body">${escapeHtml(ep.coach_feedback)}</div>
+                 </div>`
+              : ""
+            }
+
+            ${ep.imgLink
+              ? `<a href='${escapeHtml(ep.imgLink)}' target='_blank'>🖼️ ดูรูปผลการวิ่ง</a>`
               : ""
             }
             
-            ${
-              e.extendedProps.docId
-              ? `
-              <button class="edit-btn"
-                onclick="editRun('${e.extendedProps.docId}')">
-                ✏️ แก้ไขผลวิ่ง
-              </button>
-              `
-              : ""
+            ${ep.docId
+              ? `<button class="edit-btn" onclick="editRun('${ep.docId}')">✏️ แก้ไขผลวิ่ง</button>`
+              : `<button onclick="goSubmit('${e.startStr}')">🏃 ส่งผลวิ่ง</button>`
             }
-
-            <button onclick="goSubmit('${e.startStr}')">ส่งผลวิ่ง</button>
           `;
         }
 
         if (cat === "weight") {
           content = `
-            <p><b>🏋️ เวท</b></p>
-            <p>${e.extendedProps.detail || "ไม่มีรายละเอียด"}</p>
+            <p><b>🏋️ เวทเทรนนิ่ง</b></p>
+            <p>${escapeHtml(e.extendedProps.detail || "ไม่มีรายละเอียด")}</p>
           `;
         }
 
         if (cat === "rest") {
-          content = `<p>😴 วันพัก</p>
-                    <button onclick="goSubmit('${e.startStr}')">ส่งผลวิ่ง</button>
-                    `;
+          content = `
+            <p><b>😴 วันพักฟื้น (Rest Day)</b></p>
+            <button onclick="goSubmit('${e.startStr}')">➕ ส่งผลวิ่งเพิ่มเติม</button>
+          `;
         }
 
         if (cat === "race") {
+          const ep = e.extendedProps;
           content = `
             <p><b>🏁 วันแข่ง</b></p>
-            <p>รายการ: ${e.extendedProps.race_name}</p>
-            <p>ระยะ: ${e.extendedProps.distance}</p>
-            <p>${e.extendedProps.note || ""}</p>
+            <p>รายการ: <b>${escapeHtml(ep.race_name)}</b></p>
+            <p>ระยะทาง: ${escapeHtml(ep.distance)}</p>
+            <p>เป้าหมาย / หมายเหตุ: ${escapeHtml(ep.note || "-")}</p>
+            <button class="edit-btn" onclick='openEditRaceModal(${JSON.stringify({
+              id: ep.raceId,
+              date: e.startStr,
+              name: ep.race_name,
+              distance: ep.distance,
+              note: ep.note || ""
+            })})'>✏️ แก้ไขวันแข่ง</button>
+            <button class="delete-race-btn" onclick="deleteRace('${ep.raceId}')">🗑️ ลบวันแข่งนี้</button>
           `;
         }
 
         document.getElementById("modalTitle").innerText = "📅 " + e.startStr;
         document.getElementById("modalBody").innerHTML = content;
         document.getElementById("modal").style.display = "flex";
-      },eventContent: function(arg) {
+      },
+      eventContent: function(arg) {
         const percent = arg.event.extendedProps.percent;
         const title = arg.event.title;
+        const hasFb = Boolean(arg.event.extendedProps.coach_feedback);
 
         let percentHtml = "";
-
-        if (percent === undefined) {
-          percentHtml = ``;
-        }else{
-          percentHtml = `<div style="font-size:11px; font-weight:700; opacity:0.95;">${percent}%</div>`;
+        if (percent !== undefined) {
+          percentHtml = `<div style="font-size:11px; font-weight:700; opacity:0.95;">${percent}%${hasFb ? " • 💬" : ""}</div>`;
         }
 
         return {
@@ -853,17 +1243,24 @@ window.closeModal = function() {
   document.getElementById("modal").style.display = "none";
 };
 
-//submit activities
+// submit activities
 window.goSubmit = function(date) {
   window.location.href = "runs-activities.html?date=" + date;
 };
 
 window.closeRaceModal = function(){
+  editingRaceId = null;
   document.getElementById("raceModal").style.display = "none";
 };
 
 window.openRaceModal = function(date){
-  document.getElementById("raceDate").value = date;
+  editingRaceId = null;
+  document.getElementById("raceModalHeading").innerText = "🏁 เพิ่มวันแข่ง";
+  document.getElementById("raceSaveBtn").innerText = "บันทึก";
+  document.getElementById("raceDate").value = date || "";
+  document.getElementById("raceName").value = "";
+  document.getElementById("raceDistance").value = "10K";
+  document.getElementById("raceNote").value = "";
   document.getElementById("raceModal").style.display = "flex";
 
   setTimeout(()=>{
@@ -871,58 +1268,89 @@ window.openRaceModal = function(date){
   },100);
 };
 
+window.openEditRaceModal = function(raceObj){
+  closeModal();
+  editingRaceId = raceObj.id;
+  document.getElementById("raceModalHeading").innerText = "✏️ แก้ไขวันแข่ง";
+  document.getElementById("raceSaveBtn").innerText = "อัปเดตวันแข่ง";
+  document.getElementById("raceDate").value = raceObj.date || "";
+  document.getElementById("raceName").value = raceObj.name || "";
+  document.getElementById("raceDistance").value = raceObj.distance || "10K";
+  document.getElementById("raceNote").value = raceObj.note || "";
+  document.getElementById("raceModal").style.display = "flex";
+};
 
-//Save Race
+// Save / Update Race
 window.saveRace = async function(){
-
   if(!currentUser) return;
 
   const date = document.getElementById("raceDate").value;
-  const name = document.getElementById("raceName").value;
+  const name = document.getElementById("raceName").value.trim();
   const distance = document.getElementById("raceDistance").value;
-  const note = document.getElementById("raceNote").value;
+  const note = document.getElementById("raceNote").value.trim();
 
   if(!date || !name){
-    alert("กรอกข้อมูลให้ครบ");
+    showToast("กรุณากรอกวันที่และชื่อรายการแข่งให้ครบ", "warning");
     return;
   }
 
   try {
-    await addDoc(collection(db,"races"),{
-      athleteId: currentUser.uid,
-      date,
-      name,
-      distance,
-      note,
-      created_at: new Date()
-    });
+    if (editingRaceId) {
+      await updateDoc(doc(db, "races", editingRaceId), {
+        date,
+        name,
+        distance,
+        note,
+        updated_at: new Date()
+      });
+      showToast("แก้ไขวันแข่งสำเร็จ 🏁", "success");
+    } else {
+      await addDoc(collection(db,"races"),{
+        athleteId: currentUser.uid,
+        date,
+        name,
+        distance,
+        note,
+        created_at: new Date()
+      });
+      showToast("เพิ่มวันแข่งสำเร็จ 🏁", "success");
+    }
 
-    alert("เพิ่มวันแข่งสำเร็จ 🏁");
     closeRaceModal();
-    location.reload();
-
+    setTimeout(() => location.reload(), 650);
   } catch(e){
-    alert(e.message);
+    showToast(e.message, "error");
   }
 };
 
-//Edit Run
-window.editRun = function(id){
-  window.location.href =
-    "runs-activities.html?edit=" + id;
+// Delete Race
+window.deleteRace = async function(raceId){
+  if (!raceId) return;
+  if (!confirm("ต้องการลบวันแข่งนี้ใช่หรือไม่?")) return;
+
+  try {
+    await deleteDoc(doc(db, "races", raceId));
+    showToast("ลบวันแข่งเรียบร้อยแล้ว", "success");
+    closeModal();
+    setTimeout(() => location.reload(), 600);
+  } catch (e) {
+    showToast(e.message || "ลบไม่สำเร็จ", "error");
+  }
 };
 
-//Sign-out
+// Edit Run
+window.editRun = function(id){
+  window.location.href = "runs-activities.html?edit=" + id;
+};
+
+// Sign-out
 window.signOutUser = async function(){
   try {
     await signOut(auth);
-
-    // clear session (กัน redirect bug)
     sessionStorage.clear();
-
     window.location.replace("index.html");
   } catch (e) {
-    alert("Logout ไม่สำเร็จ");
+    showToast("Logout ไม่สำเร็จ", "error");
   }
 };
 </script>
