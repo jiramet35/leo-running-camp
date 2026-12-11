@@ -3,55 +3,336 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Run Pace Calculator</title>
+<title>Run Pace Calculator • Leo Running Camp</title>
+<link rel="stylesheet" href="theme.css">
 <style>
-:root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#667085;--line:#e5e9f0;--accent:#1769e0;--soft:#edf4ff;--green:#13845b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{max-width:960px;margin:32px auto;padding:0 16px}.head{margin-bottom:22px}.head h1{font-size:clamp(25px,4vw,34px);margin:0 0 5px}.head p{margin:0;color:var(--muted)}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px;box-shadow:0 5px 20px #182b4a08}
-h2{font-size:18px;margin:0 0 16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field label{display:block;font-weight:650;font-size:14px;margin-bottom:6px}
-input,select{width:100%;border:1px solid #cfd6e2;border-radius:10px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink)}
-input:focus,select:focus{outline:3px solid #1769e022;border-color:var(--accent)}
-.hint{font-size:12px;color:var(--muted);margin-top:5px}.modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-.mode{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fff;cursor:pointer;font:inherit}
-.mode.active{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:700}
-button.primary{border:0;background:var(--accent);color:white;padding:12px 20px;border-radius:11px;font:inherit;font-weight:700;cursor:pointer}
-button.primary:hover{filter:brightness(.95)}.actions{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
-.result{background:#101c32;color:white;border-radius:16px;padding:20px;margin-top:16px;display:none}
-.result.show{display:block}.result .label{color:#b9c7df;font-size:13px}.big{font-size:clamp(32px,6vw,48px);font-weight:800;letter-spacing:-1px;line-height:1.2;margin:4px 0 12px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#ffffff12;border-radius:11px;padding:12px}.stat strong{display:block;font-size:19px}.stat span{font-size:12px;color:#c4d0e3}
-.error{color:#b42318;font-size:13px;margin-top:10px;min-height:20px}
-.split-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
-.split-card{background:#ffffff12;border-radius:12px;padding:13px}.split-card strong{font-size:22px;display:block}
-.pace-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
-.pace-item{background:#f5f7fb;border:1px solid var(--line);padding:9px 10px;border-radius:9px;display:flex;justify-content:space-between;gap:8px;font-size:14px}
-.pace-item input{width:88px;padding:7px 8px;text-align:center}
-#kmFields{max-height:440px;overflow:auto;padding:2px}
-.note{font-size:13px;color:var(--muted);margin-top:12px}
-@media(max-width:650px){.grid,.stats{grid-template-columns:1fr}.pace-list{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:17px}.wrap{margin:20px auto}.split-grid{grid-template-columns:1fr}}
+  .calc-hero {
+    background: var(--grad-hero);
+    color: #ffffff;
+    border-radius: var(--radius-xl);
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .calc-hero h1 {
+    font-size: clamp(24px, 4vw, 32px);
+    font-weight: 800;
+    margin: 0 0 6px;
+    letter-spacing: -0.02em;
+  }
+
+  .calc-hero p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 14.5px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .panel h2 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 16px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .field label {
+    display: block;
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .hint {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .modes {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    background: var(--surface-muted);
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+
+  .mode {
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 10px 16px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+
+  .mode:hover {
+    color: var(--blue-600);
+    background: rgba(37, 99, 235, 0.06);
+  }
+
+  .mode.active {
+    background: #ffffff;
+    border-color: var(--blue-200);
+    color: var(--blue-700);
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.12);
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  button.primary {
+    border: 0;
+    background: var(--grad-primary);
+    color: #ffffff;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--shadow-btn);
+    transition: all 0.2s ease;
+  }
+
+  button.primary:hover {
+    background: var(--grad-primary-hover);
+    transform: translateY(-1px);
+  }
+
+  .actions .mode {
+    background: #ffffff;
+    border: 1.5px solid var(--border-strong);
+    color: var(--text-secondary);
+  }
+
+  .actions .mode:hover {
+    border-color: var(--blue-500);
+    color: var(--blue-700);
+    background: var(--blue-50);
+  }
+
+  .result {
+    background: var(--grad-hero);
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 24px;
+    margin-top: 20px;
+    display: none;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .result.show {
+    display: block;
+    animation: modalIn 0.25s ease;
+  }
+
+  .result .label {
+    color: rgba(219, 234, 254, 0.9);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  .big {
+    font-size: clamp(34px, 6vw, 48px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.15;
+    margin: 6px 0 16px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .stat {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    padding: 14px;
+  }
+
+  .stat strong {
+    display: block;
+    font-size: 20px;
+    font-weight: 800;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat span {
+    font-size: 12px;
+    color: rgba(219, 234, 254, 0.9);
+  }
+
+  .error {
+    color: #dc2626;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-top: 12px;
+    min-height: 20px;
+  }
+
+  .split-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .split-card {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+
+  .split-card strong {
+    font-size: 22px;
+    display: block;
+    margin: 4px 0;
+  }
+
+  .pace-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .pace-item {
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .pace-item input {
+    width: 84px;
+    padding: 6px 8px;
+    text-align: center;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  #kmFields {
+    max-height: 440px;
+    overflow: auto;
+    padding: 2px;
+  }
+
+  .note {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 12px;
+    text-align: center;
+  }
+
+  @media (max-width: 650px) {
+    .grid,
+    .stats,
+    .split-grid {
+      grid-template-columns: 1fr;
+    }
+    .pace-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .panel {
+      padding: 18px 16px;
+    }
+    .calc-hero {
+      padding: 22px 18px;
+    }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="head"><h1>🏃 Run Pace Calculator</h1><p>คำนวณเพซ วางแผน Split และกำหนดเพซรายกิโลเมตร</p></header>
+
+<nav class="app-navbar">
+  <div class="app-navbar-inner">
+    <a href="athlete-dashboard.html" class="brand">
+      <div class="brand-icon">🏃</div>
+      <div class="brand-text">
+        Leo Running Camp
+        <span>Pace Calculator</span>
+      </div>
+    </a>
+    <div class="nav-actions">
+      <a href="athlete-dashboard.html" class="nav-link">🏠 Dashboard</a>
+      <a href="coach.html" class="nav-link">📋 Coach</a>
+      <a href="index.html" class="nav-link">🔐 Login</a>
+    </div>
+  </div>
+</nav>
+
+<main class="page-wrap narrow">
+  <header class="calc-hero">
+    <h1>⏱️ Run Pace Calculator</h1>
+    <p>คำนวณเพซเฉลี่ย วางแผนกลยุทธ์ Negative / Positive Split และกำหนดเพซรายกิโลเมตร</p>
+  </header>
 
   <section class="panel">
-    <h2>ตั้งค่าระยะวิ่ง</h2>
+    <h2>📏 ตั้งค่าระยะวิ่ง</h2>
     <div class="grid">
-      <div class="field"><label for="distance">ระยะทาง</label>
+      <div class="field">
+        <label for="distance">ระยะทาง</label>
         <select id="distance">
-          <option value="5">5K</option><option value="10">10K</option>
+          <option value="5">5K</option>
+          <option value="10">10K</option>
           <option value="21.0975">Half Marathon (21.0975K)</option>
           <option value="42.195">Marathon (42.195K)</option>
           <option value="custom">Custom distance</option>
         </select>
       </div>
-      <div class="field" id="customWrap" hidden><label for="customDistance">ระยะทาง (กิโลเมตร)</label><input id="customDistance" type="number" min="0.1" max="300" step="0.1" value="15"><div class="hint">รองรับระยะทศนิยม เช่น 15.5K</div></div>
+      <div class="field" id="customWrap" hidden>
+        <label for="customDistance">ระยะทาง (กิโลเมตร)</label>
+        <input id="customDistance" type="number" min="0.1" max="300" step="0.1" value="15">
+        <div class="hint">รองรับระยะทศนิยม เช่น 15.5K</div>
+      </div>
     </div>
   </section>
 
   <section class="panel">
-    <h2>เลือกรูปแบบการคำนวณ</h2>
+    <h2>🎯 เลือกรูปแบบการคำนวณ</h2>
     <div class="modes">
       <button class="mode active" data-mode="average">1. เพซเฉลี่ย</button>
       <button class="mode" data-mode="split">2. Negative / Positive Split</button>
@@ -60,16 +341,31 @@ button.primary:hover{filter:brightness(.95)}.actions{display:flex;gap:10px;align
 
     <div id="averagePanel">
       <div class="grid">
-        <div class="field"><label for="finishTime">เวลาเป้าหมาย (HH:MM:SS หรือ MM:SS)</label><input id="finishTime" value="01:45:00" placeholder="เช่น 01:45:00"></div>
+        <div class="field">
+          <label for="finishTime">เวลาเป้าหมาย (HH:MM:SS หรือ MM:SS)</label>
+          <input id="finishTime" value="01:45:00" placeholder="เช่น 01:45:00">
+        </div>
       </div>
       <div class="hint">กรอกเวลาที่ต้องการจบ โปรแกรมจะคำนวณเพซเฉลี่ยต่อกิโลเมตร</div>
     </div>
 
     <div id="splitPanel" hidden>
       <div class="grid">
-        <div class="field"><label for="splitTime">เวลาเป้าหมาย (HH:MM:SS หรือ MM:SS)</label><input id="splitTime" value="01:45:00" placeholder="เช่น 01:45:00"></div>
-        <div class="field"><label for="splitType">รูปแบบ Split</label><select id="splitType"><option value="negative">Negative Split (ครึ่งหลังเร็วกว่า)</option><option value="positive">Positive Split (ครึ่งหลังช้ากว่า)</option></select></div>
-        <div class="field"><label for="splitDiff">ความต่างเพซระหว่างสองช่วง (วินาที/KM)</label><input id="splitDiff" type="number" min="0" max="300" value="10"></div>
+        <div class="field">
+          <label for="splitTime">เวลาเป้าหมาย (HH:MM:SS หรือ MM:SS)</label>
+          <input id="splitTime" value="01:45:00" placeholder="เช่น 01:45:00">
+        </div>
+        <div class="field">
+          <label for="splitType">รูปแบบ Split</label>
+          <select id="splitType">
+            <option value="negative">Negative Split (ครึ่งหลังเร็วกว่า)</option>
+            <option value="positive">Positive Split (ครึ่งหลังช้ากว่า)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="splitDiff">ความต่างเพซระหว่างสองช่วง (วินาที/KM)</label>
+          <input id="splitDiff" type="number" min="0" max="300" value="10">
+        </div>
       </div>
       <div class="hint">คำนวณเพซสองช่วงโดยรักษาเวลาเข้าเส้นชัยตามเป้าหมาย แบ่งระยะเป็นครึ่งแรกและครึ่งหลัง</div>
     </div>
@@ -77,13 +373,20 @@ button.primary:hover{filter:brightness(.95)}.actions{display:flex;gap:10px;align
     <div id="perkmPanel" hidden>
       <p class="hint" style="margin:0 0 10px">กรอกเพซรูปแบบ MM:SS ในแต่ละกิโลเมตร (กิโลเมตรสุดท้ายอาจเป็นระยะเศษ เช่น 0.5K)</p>
       <div id="kmFields" class="pace-list"></div>
-      <div class="actions"><button type="button" id="fillPaces" class="mode">ใส่เพซเดียวกันทุก KM</button><input id="defaultPace" style="max-width:110px" value="05:00" aria-label="เพซเริ่มต้น"></div>
+      <div class="actions">
+        <button type="button" id="fillPaces" class="mode">ใส่เพซเดียวกันทุก KM</button>
+        <input id="defaultPace" style="max-width:120px" value="05:00" aria-label="เพซเริ่มต้น">
+      </div>
     </div>
 
-    <div class="actions"><button class="primary" id="calculate">คำนวณ Pace</button><button class="mode" id="reset">ล้างผลลัพธ์</button></div>
+    <div class="actions">
+      <button class="primary" id="calculate">คำนวณ Pace</button>
+      <button class="mode" id="reset">ล้างผลลัพธ์</button>
+    </div>
     <div class="error" id="error" role="alert"></div>
     <div class="result" id="result" aria-live="polite">
-      <div class="label">AVERAGE PACE</div><div class="big" id="avgPace">--:-- /km</div>
+      <div class="label">AVERAGE PACE</div>
+      <div class="big" id="avgPace">--:-- /km</div>
       <div class="stats">
         <div class="stat"><span>ระยะทาง</span><strong id="outDistance">--</strong></div>
         <div class="stat"><span>เวลารวม</span><strong id="outTime">--</strong></div>
@@ -92,8 +395,10 @@ button.primary:hover{filter:brightness(.95)}.actions{display:flex;gap:10px;align
       <div id="splitOutput"></div>
     </div>
   </section>
+
   <p class="note">หมายเหตุ: Half Marathon ใช้ระยะ 21.0975K และ Marathon ใช้ระยะ 42.195K การคำนวณเป็นค่าประมาณตามระยะที่กำหนด</p>
-</div>
+</main>
+
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -168,7 +473,7 @@ button.primary:hover{filter:brightness(.95)}.actions{display:flex;gap:10px;align
       if(firstP<=0||secondP<=0){$('error').textContent='ความต่างเพซสูงเกินไปเมื่อเทียบกับเวลาเป้าหมาย';return;}
       const firstTime=first*firstP, secondTime=second*secondP;
       const title=neg?'Negative Split':'Positive Split';
-      const extra=`<div class="split-grid"><div class="split-card"><span class="label">ครึ่งแรก (${first.toFixed(3)}K)</span><strong>${fmt(firstP)} /km</strong><span class="label">เวลา ${fmt(firstTime)}</span></div><div class="split-card"><span class="label">ครึ่งหลัง (${second.toFixed(3)}K)</span><strong>${fmt(secondP)} /km</strong><span class="label">เวลา ${fmt(secondTime)}</span></div></div><p class="label" style="margin:12px 0 0">${title} · ต่างกัน ${fmt(diff)} นาที? ${diff} วินาที/KM</p>`;
+      const extra=`<div class="split-grid"><div class="split-card"><span class="label">ครึ่งแรก (${first.toFixed(3)}K)</span><strong>${fmt(firstP)} /km</strong><span class="label">เวลา ${fmt(firstTime)}</span></div><div class="split-card"><span class="label">ครึ่งหลัง (${second.toFixed(3)}K)</span><strong>${fmt(secondP)} /km</strong><span class="label">เวลา ${fmt(secondTime)}</span></div></div><p class="label" style="margin:12px 0 0">${title} · ต่างกัน ${diff} วินาที/KM</p>`;
       output(total,d,extra);
     } else {
       const inputs=[...$('kmFields').querySelectorAll('input')], segs=segments(d);

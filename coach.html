@@ -2,518 +2,440 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<title>Coach Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coach Dashboard • Leo Running Camp</title>
+<link rel="stylesheet" href="theme.css">
 <!-- 📅 FullCalendar -->
 <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
 <style>
-body {
-  margin: 0;
-  font-family: sans-serif;
-  background: #f5f6f8;
-  padding: 20px;
-}
-
-h2 {
-  margin-bottom: 15px;
-}
-
-.card {
-  background: white;
-  padding: 20px;
-  border-radius: 16px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.05);
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-th, td {
-  padding: 12px;
-  text-align: center;
-}
-
-th {
-  background: #7c3aed;
-  color: white;
-}
-
-tr:nth-child(even) {
-  background: #f9fafb;
-}
-
-.grid {
-  display:grid;
-  grid-template-columns: repeat(auto-fill,minmax(260px,1fr));
-  gap:15px;
-}
-
-.athlete-card {
-  background:#fff;
-  border-radius:16px;
-  padding:16px;
-  box-shadow:0 5px 15px rgba(0,0,0,0.05);
-}
-
-.athlete-name {
-  font-weight:bold;
-  font-size:16px;
-}
-
-.badge {
-  display:inline-block;
-  padding:4px 8px;
-  border-radius:8px;
-  font-size:12px;
-  margin-top:5px;
-}
-
-.week { background:#e0f2fe; }
-.month { background:#fef3c7; }
-.race { background:#fee2e2; }
-
-/* calendar colors */
-.easy { background:#22c55e !important; }
-.interval { background:#ef4444 !important; }
-.tempo { background:#f97316 !important; }
-.longrun { background:#3b82f6 !important; }
-.rest { background:#8b8e93 !important; }
-.race-event { background:#facc15 !important; color:black !important; }
-.fc .race-event .fc-event-main {
-  color: black !important;
-}
-
-.fc .race-event .fc-event-title {
-  color: black !important;
-}
-
-/* เอากรอบฟ้าออก */
-.fc .fc-event {
-  font-weight: bold;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-/* เอา focus outline (ตอนคลิก) */
-.fc .fc-event:focus,
-.fc .fc-event:active {
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-/* กัน anchor (ลิงก์ใน event) มีเส้น */
-.fc a {
-  outline: none !important;
-}
-button {
-  padding:6px 10px;
-  border-radius:8px;
-  border:none;
-  cursor:pointer;
-  font-size:12px;
-}
-
-button:hover {
-  opacity:0.8;
-}
-
-#modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.4);
-  display: none;
-  justify-content: center;
-  align-items: center;
-  z-index: 9999;
-}
-
-#modalContent {
-  background: white;
-  padding: 20px;
-  border-radius: 16px;
-  width: 90%;
-  max-width: 380px;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
-  animation: fadeIn 0.2s ease;
-}
-
-#modalBody {
-  margin-top: 10px;
-}
-
-#modalBody div {
-  padding: 8px 10px;
-  margin-bottom: 6px;
-  background: #f3f4f6;
-  border-radius: 8px;
-  font-size: 14px;
-}
-
-#modalContent button {
-  margin-top: 15px;
-  width: 100%;
-  padding: 10px;
-  border: none;
-  border-radius: 10px;
-  background: #7c3aed;
-  color: white;
-  cursor: pointer;
-}
-
-@keyframes fadeIn {
-  from { transform: scale(0.9); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
-}
-
-#athleteModal {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.4);
-  display: none;
-  justify-content: center;
-  align-items: center;
-  z-index: 9999;
-}
-
-#athleteModalContent {
-  background: white;
-  padding: 20px;
-  border-radius: 16px;
-  width: 90%;
-  max-width: 400px;
-}
-
-#athleteModalBody div {
-  padding: 8px 0;
-  border-bottom: 1px solid #eee;
-}
-
-#athleteModalContent button {
-  margin-top: 15px;
-  width: 100%;
-  padding: 10px;
-  border: none;
-  border-radius: 10px;
-  background: #7c3aed;
-  color: white;
-}
-
-.athlete-card {
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.athlete-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-}
-
-.role-box {
-  margin-top:10px;
-  display:flex;
-  gap:6px;
-}
-
-.role-btn {
-  flex:1;
-  padding:6px;
-  border:none;
-  border-radius:8px;
-  font-size:12px;
-  cursor:pointer;
-  background:#e5e7eb;
-}
-
-/* active base */
-.role-btn.active {
-  color:white;
-}
-
-/* แยกสี */
-.role-btn.coach.active {
-  background:#7c3aed;
-}
-
-.role-btn.staff.active {
-  background:#0ea5e9;
-}
-
-.role-btn.athlete.active {
-  background:#22c55e;
-}
-
-
-.role-btn {
-  transition: all 0.2s ease;
-  transform: scale(1);
-}
-
-.role-btn:active {
-  transform: scale(0.9);
-}
-
-/* เด้งตอน toggle */
-.role-btn.animate {
-  animation: pop 0.25s ease;
-}
-
-@keyframes pop {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.2); }
-  100% { transform: scale(1); }
-}
-
-.btn-create {
-  background:#22c55e;
-  color:white;
-  padding:10px 16px;
-  border-radius:10px;
-  text-decoration:none;
-  font-size:14px;
-  font-weight:500;
-  transition:0.2s;
-}
-
-.btn-create:hover {
-  background:#16a34a;
-  transform:translateY(-1px);
-}
-
-.role-btn.locked {
-  background: #ef4444 !important;
-  color: white;
-}
-
-/* wrapper (optional) */
-.filter-box {
-  margin: 15px 0;
-}
-
-/* dropdown */
-#athleteFilter {
-  width: 260px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  border: 1px solid #e5e7eb;
-  background: white;
-  font-size: 14px;
-  font-weight: 500;
-  color: #374151;
-
-  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  appearance: none; /* 🔥 ซ่อน default arrow */
-  -webkit-appearance: none;
-  -moz-appearance: none;
-
-  /* custom arrow */
-  background-image: url("data:image/svg+xml;utf8,<svg fill='%237c3aed' height='20' viewBox='0 0 20 20' width='20' xmlns='http://www.w3.org/2000/svg'><path d='M5 7l5 5 5-5'/></svg>");
-  background-repeat: no-repeat;
-  background-position: right 10px center;
-  background-size: 18px;
-}
-
-/* hover */
-#athleteFilter:hover {
-  border-color: #7c3aed;
-}
-
-/* focus */
-#athleteFilter:focus {
-  outline: none;
-  border-color: #7c3aed;
-  box-shadow: 0 0 0 3px rgba(124,58,237,0.2);
-}
-
-/* dropdown option */
-#athleteFilter option {
-  padding: 10px;
-}
-
-.top-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 20px;
-  flex-wrap: wrap; /* 📱 responsive */
-}
-
-/* ฝั่งซ้าย */
-.top-bar .left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.top-bar label {
-  font-size: 13px;
-  color: #6b7280;
-}
-
-/* ฝั่งขวา */
-.top-bar .right {
-  display: flex;
-  gap: 10px;
-}
-
-/* ปุ่ม */
-.btn-create {
-  background:#22c55e;
-  color:white;
-  padding:8px 14px;
-  border-radius:10px;
-  text-decoration:none;
-  font-size:13px;
-  font-weight:500;
-  transition:0.2s;
-}
-
-.btn-create:hover {
-  background:#16a34a;
-  transform:translateY(-1px);
-}
-
-hr {
-  border: none;
-  height: 2px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    #e4e4e4,
-    transparent
-  );
-  margin: 10px 0;
-}
-
-/* logout button */
-.btn-logout {
-  background:#ef4444;
-  color:white;
-  border:none;
-  padding:6px 12px;
-  border-radius:8px;
-  font-size:12px;
-  cursor:pointer;
-  transition:0.2s;
-}
-
-/* hover */
-.btn-logout:hover {
-  background:#dc2626;
-  transform:translateY(-1px);
-}
-
-/* click */
-.btn-logout:active {
-  transform:scale(0.95);
-}
-
-.progress-wrap {
-  margin-top: 3px;
-}
-
-.progress-bar {
-  width: 100%;
-  height: 5px;
-  background: rgba(255,255,255,0.3);
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  background: #ffffff;
-  border-radius: 10px;
-  transition: width 0.3s;
-}
-
-.progress-text {
-  font-size: 10px;
-  text-align: right;
-  color: #fff;
-}
-
-.athlete-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.profile-pic {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #ddd;
-}
+  .coach-hero {
+    background: var(--grad-hero);
+    color: #ffffff;
+    border-radius: var(--radius-xl);
+    padding: 26px 28px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .coach-hero h2 {
+    margin: 0 0 4px;
+    font-size: clamp(22px, 3vw, 28px);
+    font-weight: 800;
+  }
+
+  .coach-hero p {
+    margin: 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.86);
+  }
+
+  /* Athletes Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+    gap: 16px;
+  }
+
+  .athlete-card {
+    background: var(--surface-muted);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .athlete-card:hover {
+    background: #ffffff;
+    border-color: var(--blue-300);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .athlete-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .profile-pic {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2.5px solid var(--blue-200);
+    background: #ffffff;
+    flex-shrink: 0;
+  }
+
+  .athlete-name {
+    font-weight: 700;
+    font-size: 15.5px;
+    color: var(--text-primary);
+    line-height: 1.3;
+  }
+
+  .badge-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .week {
+    background: var(--blue-50);
+    color: var(--blue-700);
+    border: 1px solid var(--blue-100);
+  }
+
+  .month {
+    background: #f0f9ff;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+  }
+
+  .race {
+    background: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+  }
+
+  /* Role Toggle Buttons */
+  .role-box {
+    display: flex;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .role-btn {
+    flex: 1;
+    padding: 7px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    background: #ffffff;
+    color: var(--text-muted);
+    transition: all 0.2s ease;
+  }
+
+  .role-btn:hover {
+    border-color: var(--blue-400);
+    color: var(--blue-600);
+  }
+
+  .role-btn:active {
+    transform: scale(0.94);
+  }
+
+  .role-btn.active {
+    color: #ffffff;
+    border-color: transparent;
+  }
+
+  .role-btn.coach.active {
+    background: var(--blue-600);
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+  }
+
+  .role-btn.staff.active {
+    background: var(--sky-500);
+    box-shadow: 0 3px 10px rgba(14, 165, 233, 0.28);
+  }
+
+  .role-btn.athlete.active {
+    background: var(--success);
+    box-shadow: 0 3px 10px rgba(16, 185, 129, 0.26);
+  }
+
+  .role-btn.locked {
+    background: var(--danger) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+  }
+
+  .role-btn.animate {
+    animation: pop 0.25s ease;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+    100% { transform: scale(1); }
+  }
+
+  /* Filter Toolbar */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    flex-wrap: wrap;
+  }
+
+  .top-bar .left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .top-bar label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--blue-800);
+  }
+
+  #athleteFilter {
+    width: 260px;
+    padding: 10px 38px 10px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border-strong);
+    background-color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg fill='%232563eb' height='20' viewBox='0 0 20 20' width='20' xmlns='http://www.w3.org/2000/svg'><path d='M5 7l5 5 5-5'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 18px;
+  }
+
+  #athleteFilter:hover,
+  #athleteFilter:focus {
+    border-color: var(--blue-600);
+    box-shadow: var(--focus-ring);
+  }
+
+  /* Progress inside calendar events */
+  .progress-wrap {
+    margin-top: 4px;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: #ffffff;
+    border-radius: 10px;
+    transition: width 0.3s;
+  }
+
+  .progress-text {
+    font-size: 10px;
+    text-align: right;
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  /* Modal */
+  #modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(6px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    z-index: 9999;
+  }
+
+  #modalContent {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 26px 24px;
+    border-radius: var(--radius-xl);
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+    animation: modalIn 0.22s ease;
+  }
+
+  #modalTitle {
+    margin: 0 0 14px;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--blue-900);
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #modalBody {
+    margin-top: 10px;
+  }
+
+  #modalBody div {
+    padding: 9px 12px;
+    margin-bottom: 7px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  #modalBody hr {
+    border: none;
+    height: 1px;
+    background: var(--border);
+    margin: 12px 0;
+  }
+
+  #modalBody a {
+    color: var(--blue-600);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  #modalBody a:hover {
+    text-decoration: underline;
+  }
+
+  #modalContent button {
+    margin-top: 14px;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: var(--grad-primary);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  #modalContent button:hover {
+    background: var(--grad-primary-hover);
+  }
+
+  @media (max-width: 600px) {
+    #athleteFilter {
+      width: 100%;
+    }
+    .top-bar .left {
+      width: 100%;
+    }
+  }
 </style>
 </head>
 
 <body>
 
-<h2>🏃‍♂️ Coach Dashboard</h2>
-<!-- 
-<div class="card">
-  <table>
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>ชื่อ</th>
-        <th>นน.</th>
-        <th>สูง</th>
-        <th>PB 5K</th>
-        <th>PB 10K</th>
-        <th>PB 21K</th>
-        <th>PB 42K</th>
-        <th>สิทธิ์</th>
-      </tr>
-    </thead>
-    <tbody id="tableBody"></tbody>
-  </table>
-</div>
--->
-
-<div class="card">
-  <h3>👥 นักกีฬา</h3>
-  <div id="athleteGrid" class="grid"></div>
-</div>
-<hr>
-<div class="top-bar">
-
-  <div class="left">
-    <label><b style="color: #7c3aed;font-size:larger;">Filter นักกีฬา</b></label>
-    <select id="athleteFilter">
-      <option value="all">ทั้งหมด</option>
-    </select>
+<nav class="app-navbar">
+  <div class="app-navbar-inner">
+    <a href="coach.html" class="brand">
+      <div class="brand-icon">🏃</div>
+      <div class="brand-text">
+        Leo Running Camp
+        <span>Coach Portal</span>
+      </div>
+    </a>
+    <div class="nav-actions">
+      <a href="assign-trainning.html" class="nav-link primary">➕ สร้างโปรแกรม</a>
+      <a href="athlete-dashboard.html" class="nav-link">👤 My Profile</a>
+      <a href="run_pace_calculator.html" class="nav-link">⏱️ Pace Calculator</a>
+      <button class="nav-link danger" onclick="signOutUser()">ออกจากระบบ</button>
+    </div>
   </div>
+</nav>
 
-  <div class="right">
-    <a href="assign-trainning.html" class="btn-create">➕ สร้างโปรแกรม</a>
-    <a href="athlete-dashboard.html" class="btn-create">My Profile</a>
-    <button class="btn-logout" onclick="signOutUser()">Sign Out</button>
-  </div>
+<main class="page-wrap">
 
-</div>
+  <section class="coach-hero">
+    <div>
+      <h2>🏃‍♂️ Coach Dashboard</h2>
+      <p>ติดตามระยะวิ่ง จัดการสิทธิ์สมาชิก และดูตารางซ้อมรวมของทีม</p>
+    </div>
+  </section>
 
-<hr>
-<div class="card">
-  <h3>📅 Calendar รวม</h3>
-  <div id="calendar"></div>
-</div>
+  <section class="card">
+    <div class="card-title-row">
+      <div>
+        <h3 class="section-title">👥 รายชื่อนักกีฬา</h3>
+        <p class="section-subtitle">คลิกที่การ์ดนักกีฬาเพื่อดูกราฟสถิติ 30 วันล่าสุด หรือปรับสิทธิ์การใช้งาน</p>
+      </div>
+    </div>
+    <div id="athleteGrid" class="grid"></div>
+  </section>
+
+  <section class="top-bar">
+    <div class="left">
+      <label for="athleteFilter">🔎 กรองนักกีฬาในปฏิทิน</label>
+      <select id="athleteFilter">
+        <option value="all">ทั้งหมด (All Athletes)</option>
+      </select>
+    </div>
+    <div class="legend-bar" style="margin:0;">
+      <span class="legend-pill"><span class="legend-dot" style="background:#10b981;"></span>Easy</span>
+      <span class="legend-pill"><span class="legend-dot" style="background:#ef4444;"></span>Interval</span>
+      <span class="legend-pill"><span class="legend-dot" style="background:#f97316;"></span>Tempo</span>
+      <span class="legend-pill"><span class="legend-dot" style="background:#2563eb;"></span>Long Run</span>
+      <span class="legend-pill"><span class="legend-dot" style="background:#facc15;"></span>Race</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title-row">
+      <div>
+        <h3 class="section-title">📅 Calendar รวม</h3>
+        <p class="section-subtitle">คลิกที่แต่ละรายการเพื่อตรวจผลวิ่ง รูปภาพ และลิงก์ Garmin/Strava</p>
+      </div>
+    </div>
+    <div id="calendar"></div>
+  </section>
+
+</main>
 
 <div id="modal">
   <div id="modalContent">
     <h3 id="modalTitle">👥 นักกีฬา</h3>
     <div id="modalBody"></div>
-
-    <button onclick="closeModal()">ปิด</button>
+    <button onclick="closeModal()">ปิดหน้าต่าง</button>
   </div>
 </div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth,signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
@@ -627,7 +549,7 @@ onAuthStateChanged(auth, async (user)=>{
 athleteGrid.innerHTML="";
 
 // =========================
-// 🔥 LOAD PROGRAM (เหมือนเดิม)
+// 🔥 LOAD PROGRAM
 // =========================
 const programSnap = await getDocs(collection(db,"programs"));
 
@@ -676,7 +598,7 @@ programSnap.forEach(docSnap=>{
 
 
 // =========================
-// 🔥 LOAD RUNS (แก้ตรงนี้)
+// 🔥 LOAD RUNS
 // =========================
 const runSnap = await getDocs(collection(db,"runs"));
 
@@ -694,7 +616,7 @@ runSnap.forEach(doc=>{
 
 
 // =========================
-// 🔥 LOAD RACES (แก้ตรงนี้)
+// 🔥 LOAD RACES
 // =========================
 const raceSnap = await getDocs(collection(db,"races"));
 
@@ -763,8 +685,6 @@ for(const u of users){
   // 🔥 MERGE COMPLETED RUN
   // =========================
   userRuns.forEach(d=>{
-    //if(!d.completed) return;
-
     const found = events.find(ev =>
       ev.start === d.date &&
       ev.extendedProps?.athleteId === u.uid &&
@@ -791,7 +711,7 @@ for(const u of users){
       };
 
       progress = Math.min(100, progress);
-      const progressText = progress.toFixed(0); // ไม่มีทศนิยม
+      const progressText = progress.toFixed(0);
       let icon = "❌";
       if(progress >= 100) icon = "✅";
 
@@ -799,8 +719,6 @@ for(const u of users){
       found.classNames.push("completed-run");
 
     } else {
-
-
       events.push({
         title: `✔ ${u.nickname}`,
         start: d.date,
@@ -817,9 +735,8 @@ for(const u of users){
   });
 
   // =========================
-  // 🎴 CARD (เหมือนเดิม)
+  // 🎴 CARD
   // =========================
-  
   athleteGrid.innerHTML += `
     <div class="athlete-card" onclick='goProfile("${u.uid}")'>
       
@@ -835,9 +752,11 @@ for(const u of users){
         </div>
       </div>
 
-      <div class="badge week">Week: ${weekKm.toFixed(1)} km</div>
-      <div class="badge month">Month: ${monthKm.toFixed(1)} km</div>
-      <div class="badge race">🏁 ${nextRace}</div>
+      <div class="badge-wrap">
+        <div class="badge week">Week: ${weekKm.toFixed(1)} km</div>
+        <div class="badge month">Month: ${monthKm.toFixed(1)} km</div>
+        <div class="badge race">🏁 ${nextRace}</div>
+      </div>
 
       <div class="role-box" onclick="event.stopPropagation()">
         
@@ -863,16 +782,6 @@ for(const u of users){
     </div>
   `;
 }
-
-  // =========================
-  // 🔥 PROGRAM → CALENDAR
-  // =========================
-
-  
-  //==========================
-  //
-  //==========================
-  
 
   // =========================
   // 📅 CALENDAR
@@ -908,7 +817,7 @@ for(const u of users){
             ${
               r ? `
                 <hr>
-                <div style="color:#10b981"><b>✔ ผลวิ่ง</b></div>
+                <div style="color:#059669; background:#ecfdf5; border-color:#a7f3d0;"><b>✔ ผลวิ่ง</b></div>
                 <div>📏 ${r.distance} km</div>
                 <div>⏱ ${r.avg_pace}</div>
                 <div>💪 Effort: ${r.effort}</div>
@@ -921,11 +830,11 @@ for(const u of users){
                 </div>
                 ${
                   r.link
-                  ? `<a href="${r.link}" target="_blank" class="modal-link">🔗 เปิด Garmin</a>`
+                  ? `<div><a href="${r.link}" target="_blank" class="modal-link">🔗 เปิด Garmin / Strava</a></div>`
                   : ""
                 }
               `
-              : `<div style="color:#ef4444">❌ ยังไม่ส่งผล</div>`
+              : `<div style="color:#dc2626; background:#fef2f2; border-color:#fecaca;">❌ ยังไม่ส่งผล</div>`
             }
           `;
         }else if(e.extendedProps.type === "race"){

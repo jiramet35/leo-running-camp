@@ -2,17 +2,88 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <title>Upload Cloudinary</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>อัปโหลดรูปภาพ • Leo Running Camp</title>
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    .upload-zone {
+      border: 2px dashed var(--blue-300);
+      background: var(--blue-50);
+      border-radius: 16px;
+      padding: 28px 20px;
+      text-align: center;
+      transition: all 0.2s ease;
+      margin-bottom: 18px;
+    }
+
+    .upload-zone:hover {
+      border-color: var(--blue-600);
+      background: #e0edff;
+    }
+
+    .upload-zone input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .upload-hint {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin: 10px 0 0;
+    }
+
+    #preview {
+      max-width: 100%;
+      width: 260px;
+      margin: 0 auto 20px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-md);
+      object-fit: cover;
+    }
+  </style>
 </head>
 <body>
 
-<h2>อัปโหลดรูป</h2>
+<nav class="app-navbar">
+  <div class="app-navbar-inner">
+    <a href="athlete-dashboard.html" class="brand">
+      <div class="brand-icon">🏃</div>
+      <div class="brand-text">
+        Leo Running Camp
+        <span>Media Upload</span>
+      </div>
+    </a>
+    <div class="nav-actions">
+      <a href="athlete-dashboard.html" class="nav-link">← กลับหน้าหลัก</a>
+    </div>
+  </div>
+</nav>
 
-<input type="file" id="fileInput" accept="image/*">
-<br><br>
-<img id="preview" width="200" style="display:none;">
-<br><br>
-<button onclick="upload()">Upload</button>
+<main class="page-wrap compact">
+  <div class="card">
+    <div class="card-title-row">
+      <div>
+        <h2 class="section-title">🖼️ อัปโหลดรูปภาพ</h2>
+        <p class="section-subtitle">รองรับไฟล์รูปภาพขนาดไม่เกิน 2 MB</p>
+      </div>
+    </div>
+
+    <div class="upload-zone">
+      <input type="file" id="fileInput" accept="image/*">
+      <p class="upload-hint">เลือกไฟล์รูปภาพ (JPG, PNG, WEBP) เพื่อดูตัวอย่างก่อนอัปโหลด</p>
+    </div>
+
+    <img id="preview" style="display:none;" alt="ตัวอย่างรูปภาพ">
+
+    <button class="btn-primary-blue" onclick="upload()">☁️ อัปโหลดรูปภาพ</button>
+  </div>
+</main>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";

@@ -3,179 +3,158 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>สมัครสมาชิก</title>
-
+<title>สมัครสมาชิก • Leo Running Camp</title>
+<link rel="stylesheet" href="theme.css">
 <style>
-    .form-grid {
+  .register-card {
+    max-width: 680px;
+    padding: 36px 34px;
+  }
+
+  .form-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--blue-700);
+    margin: 22px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .form-section-title:first-of-type {
+    margin-top: 4px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .field.full {
+    grid-column: span 2;
+  }
+
+  .btn-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
-    }
+    margin-top: 26px;
+  }
 
-    /* column */
-    .col {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    }
-
-    /* full width */
-    .full {
-    grid-column: span 2;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    }
-
-    /* input */
-    input {
-    width: 100%;
-    padding: 14px;
+  #status:not(:empty) {
+    margin-top: 16px;
+    padding: 10px 14px;
     border-radius: 10px;
-    border: 1px solid #ddd;
-    box-sizing: border-box;
-    }
-
-    /* 📱 responsive (มือถือ) */
-    @media (max-width: 600px) {
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .full {
-        grid-column: span 1;
-    }
-    }
-
-    /* 🔥 header */
-    .card-header {
+    background: var(--blue-50);
+    border: 1px solid var(--blue-200);
+    color: var(--blue-800);
+    font-size: 13.5px;
+    font-weight: 500;
     text-align: center;
-    margin-bottom: 25px;
-    }
-
-    /* title */
-    .card-header h1 {
-    margin: 0;
-    font-size: 24px;
-    font-weight: bold;
-    background: linear-gradient(135deg, #7c3aed, #4f46e5);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    }
-
-    /* subtitle */
-    .card-header p {
-    margin-top: 8px;
-    font-size: 13px;
-    color: #888;
-    }
-
-    .card-header::after {
-    content: "";
-    display: block;
-    width: 50px;
-    height: 3px;
-    margin: 12px auto 0;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #7c3aed, #4f46e5);
-    }
-
-  .btn {
-    width: 100%;
-    padding: 14px;
-    border: none;
-    border-radius: 6px;
-    background: linear-gradient(90deg, #6a6afc, #8b5cf6);
-    color: white;
-    font-weight: bold;
-    letter-spacing: 1px;
-    cursor: pointer;
-    transition: 0.2s;
   }
 
-    .btn-danger {
-    width: 100%;
-    padding: 14px;
-    border: none;
-    border-radius: 6px;
-    background:#fc6a6a;
-    color: white;
-    font-weight: bold;
-    letter-spacing: 1px;
-    cursor: pointer;
-    transition: 0.2s;
-  }
-  .btn:hover {
-    opacity: 0.9;
-  }
-  .btn-outline {
-    width: 100%;
-    padding: 14px;
-    border-radius: 6px;
-    border: 1px solid #8b5cf6;
-    background: transparent;
-    color: #8b5cf6;
-    font-weight: bold;
-    letter-spacing: 1px;
-    /*margin-top: 10px;*/
-    cursor: pointer;
-    transition: 0.2s;
-  }
-
-  .btn-outline:hover {
-    background: #8b5cf6;
-    color: #fff;
+  @media (max-width: 600px) {
+    .register-card {
+      padding: 26px 18px;
+    }
+    .form-grid,
+    .btn-row {
+      grid-template-columns: 1fr;
+    }
+    .field.full {
+      grid-column: span 1;
+    }
   }
 </style>
 </head>
 
-<body>
-<div class="card">
-    <div class="card-header">
-        <h1>ร่วมทีมกับเรา</h1>
-        <p>เริ่มต้นเส้นทางนักวิ่งไปด้วยกัน 🏃‍♂️</p>
-        
-    </div>
+<body class="auth-page">
+<div class="auth-card register-card">
+  <div class="auth-brand">
+    <div class="brand-icon">🏃‍♂️</div>
+    <h1>ร่วมทีม Leo Running Camp</h1>
+    <p>สร้างบัญชีนักกีฬาเพื่อเริ่มต้นเส้นทางการฝึกซ้อมไปด้วยกัน</p>
+  </div>
 
+  <div class="form-section-title">👤 ข้อมูลส่วนตัว</div>
   <div class="form-grid">
-
-    <!-- ซ้าย -->
-    <div class="col">
-      <input type="text" id="name" placeholder="ชื่อ">
-      <input type="text" id="lastname" placeholder="นามสกุล">
-      <input type="text" id="nickname" placeholder="ชื่อเล่น">
+    <div class="field">
+      <label class="field-label" for="name">ชื่อ *</label>
+      <input type="text" id="name" placeholder="กรอกชื่อจริง">
+    </div>
+    <div class="field">
+      <label class="field-label" for="lastname">นามสกุล *</label>
+      <input type="text" id="lastname" placeholder="กรอกนามสกุล">
+    </div>
+    <div class="field">
+      <label class="field-label" for="nickname">ชื่อเล่น *</label>
+      <input type="text" id="nickname" placeholder="เช่น บอย, มายด์">
+    </div>
+    <div class="field">
+      <label class="field-label" for="birthdate">วันเกิด *</label>
       <input type="date" id="birthdate">
     </div>
-
-    <!-- ขวา -->
-    <div class="col">
-      <input type="number" id="weight" placeholder="น้ำหนัก (kg)">
-      <input type="number" id="height" placeholder="ส่วนสูง (cm)">
-      <input type="text" id="pb5k" placeholder="PB 5K (25:30)">
-      <input type="text" id="pb10k" placeholder="PB 10K (55:00)">
+    <div class="field">
+      <label class="field-label" for="weight">น้ำหนัก (kg) *</label>
+      <input type="number" id="weight" placeholder="เช่น 62">
     </div>
-
-    <!-- เต็มแถว -->
-    <div class="full">
-      <input type="text" id="pb21k" placeholder="PB 21K (2:05:00)">
-      <input type="text" id="pb42k" placeholder="PB 42K (4:30:00)">
-      <input type="email" id="email" placeholder="Email">
-      <input type="password" id="password" placeholder="Password">
-      <input type="password" id="confirmPassword" placeholder="ยืนยัน Password">
-    </div>
-
-    <div class="col">
-        <button class="btn" onclick="register()">สมัครสมาชิก</button>
-    </div>
-
-    <div class="col">
-        <button class="btn-outline" onclick="gologinpage()">กลับหน้าหลัก</button>
+    <div class="field">
+      <label class="field-label" for="height">ส่วนสูง (cm) *</label>
+      <input type="number" id="height" placeholder="เช่น 172">
     </div>
   </div>
-<br>
 
+  <div class="form-section-title">🏅 สถิติ Personal Best (ไม่บังคับ)</div>
+  <div class="form-grid">
+    <div class="field">
+      <label class="field-label" for="pb5k">PB 5K</label>
+      <input type="text" id="pb5k" placeholder="เช่น 25:30">
+    </div>
+    <div class="field">
+      <label class="field-label" for="pb10k">PB 10K</label>
+      <input type="text" id="pb10k" placeholder="เช่น 55:00">
+    </div>
+    <div class="field">
+      <label class="field-label" for="pb21k">PB 21K (Half Marathon)</label>
+      <input type="text" id="pb21k" placeholder="เช่น 2:05:00">
+    </div>
+    <div class="field">
+      <label class="field-label" for="pb42k">PB 42K (Full Marathon)</label>
+      <input type="text" id="pb42k" placeholder="เช่น 4:30:00">
+    </div>
+  </div>
 
-  
+  <div class="form-section-title">🔐 ข้อมูลบัญชีเข้าสู่ระบบ</div>
+  <div class="form-grid">
+    <div class="field full">
+      <label class="field-label" for="email">อีเมล (Email) *</label>
+      <input type="email" id="email" placeholder="name@example.com">
+    </div>
+    <div class="field">
+      <label class="field-label" for="password">รหัสผ่าน (อย่างน้อย 6 ตัว) *</label>
+      <input type="password" id="password" placeholder="••••••••">
+    </div>
+    <div class="field">
+      <label class="field-label" for="confirmPassword">ยืนยันรหัสผ่าน *</label>
+      <input type="password" id="confirmPassword" placeholder="••••••••">
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-outline-blue" onclick="gologinpage()">กลับหน้าเข้าสู่ระบบ</button>
+    <button class="btn-primary-blue" onclick="register()">สมัครสมาชิก</button>
+  </div>
+
   <div id="status"></div>
 </div>
 

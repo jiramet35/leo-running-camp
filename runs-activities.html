@@ -3,245 +3,335 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ส่งผลซ้อม</title>
-
+<title>ส่งผลซ้อม • Leo Running Camp</title>
+<link rel="stylesheet" href="theme.css">
 <style>
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-  background: #f3f4f6;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  padding: 20px; /* 🔥 กันชนขอบจอ */
-}
-
-.card {
-  width: 100%;
-  max-width: 420px;
-  background: white;
-  padding: 28px 24px; /* 🔥 เพิ่ม padding */
-  border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-}
-
-h2 {
-  text-align: center;
-  margin-bottom: 22px;
-}
-
-.form-group {
-  margin-bottom: 16px;
-}
-
-label {
-  font-size: 13px;
-  color: #6b7280;
-  display: block;
-  margin-bottom: 6px;
-}
-
-input, textarea, select {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 10px;
-  border: 1px solid #e5e7eb;
-  font-size: 14px;
-  box-sizing: border-box; /* 🔥 แก้ล้นขวา */
-}
-
-textarea {
-  height: 80px;
-  resize: none;
-}
-
-.row {
-  display: flex;
-  gap: 12px;
-}
-
-.row .form-group {
-  flex: 1;
-}
-
-button {
-  width: 100%;
-  padding: 14px;
-  margin-top: 10px;
-  background: linear-gradient(135deg,#7c3aed,#9333ea);
-  color: white;
-  border: none;
-  border-radius: 12px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:hover {
-  opacity: 0.9;
-}
-
-/* effort */
-.effort-box {
-  text-align: center;
-  margin-top: 6px;
-}
-
-.effort-value {
-  font-size: 28px;
-  font-weight: bold;
-  color: #7c3aed;
-  margin-bottom: 6px;
-}
-
-input[type=range] {
-  width: 100%;
-}
-
-.levels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  justify-content: center;
-  margin-top: 10px;
-}
-
-.level-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  border: 1px solid #ddd;
-  background: white;
-  cursor: pointer;
-}
-
-.level-btn.active {
-  background: #7c3aed;
-  color: white;
-}
-
-#status {
-  text-align: center;
-  margin-top: 12px;
-  font-size: 14px;
-}
-
-.checkbox-group label {
-  display: flex;
-  align-items: center;   /* 🔥 จัดให้อยู่กึ่งกลางแนวตั้ง */
-  gap: 8px;
-  cursor: pointer;
-  font-size: 14px;
-}
-
-.checkbox-group input {
-  width: 16px;
-  height: 16px;
-}
-
-.loading-overlay{
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,0.5);
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  z-index:9999;
-  backdrop-filter: blur(3px);
-}
-
-.spinner{
-  width:60px;
-  height:60px;
-  border:6px solid #ffffff55;
-  border-top:6px solid #fff;
-  border-radius:50%;
-  animation:spin 1s linear infinite;
-}
-
-.loading-text{
-  margin-top:15px;
-  color:white;
-  font-size:18px;
-  font-weight:bold;
-}
-
-@keyframes spin{
-  100%{
-    transform:rotate(360deg);
+  .form-card {
+    max-width: 560px;
+    margin: 0 auto;
   }
-}
 
+  .form-header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .form-header h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .form-header p {
+    margin: 6px 0 0;
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  textarea {
+    min-height: 96px;
+    resize: vertical;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .checkbox-card {
+    background: var(--blue-50);
+    border: 1.5px solid var(--blue-200);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+
+  .checkbox-card label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--blue-900);
+  }
+
+  .checkbox-card input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    accent-color: var(--blue-600);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Effort Box */
+  .effort-box {
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    text-align: center;
+  }
+
+  .effort-value {
+    font-size: 38px;
+    font-weight: 800;
+    background: var(--grad-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+    margin: 4px 0 10px;
+  }
+
+  input[type=range] {
+    width: 100%;
+    accent-color: var(--blue-600);
+    cursor: pointer;
+  }
+
+  .levels {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .level-btn {
+    height: 36px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border-strong);
+    background: #ffffff;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .level-btn:hover {
+    border-color: var(--blue-500);
+    color: var(--blue-600);
+    background: var(--blue-50);
+  }
+
+  .level-btn.active {
+    background: var(--grad-primary);
+    border-color: transparent;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
+    transform: translateY(-1px);
+  }
+
+  /* Upload Section */
+  .upload-box {
+    background: var(--surface-muted);
+    border: 1.5px dashed var(--blue-300);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+
+  .upload-box h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--blue-900);
+  }
+
+  .upload-note {
+    font-size: 12px;
+    color: #b45309;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+
+  .upload-box input[type="file"] {
+    width: 100%;
+    padding: 10px;
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    font-size: 13px;
+  }
+
+  #preview {
+    margin: 14px auto 0;
+    max-width: 100%;
+    width: 240px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  #status:not(:empty) {
+    text-align: center;
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--blue-50);
+    border: 1px solid var(--blue-200);
+    color: var(--blue-800);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    backdrop-filter: blur(6px);
+  }
+
+  .spinner {
+    width: 56px;
+    height: 56px;
+    border: 5px solid rgba(191, 219, 254, 0.35);
+    border-top: 5px solid #38bdf8;
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+
+  .loading-text {
+    margin-top: 16px;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  @keyframes spin {
+    100% { transform: rotate(360deg); }
+  }
+
+  @media (max-width: 540px) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+    .levels {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
 </style>
 </head>
 
 <body>
 
-<div class="card">
-<h2>🏃‍♂️ ส่งผลซ้อม</h2>
+<nav class="app-navbar">
+  <div class="app-navbar-inner">
+    <a href="athlete-dashboard.html" class="brand">
+      <div class="brand-icon">🏃</div>
+      <div class="brand-text">
+        Leo Running Camp
+        <span>Submit Run</span>
+      </div>
+    </a>
+    <div class="nav-actions">
+      <a href="athlete-dashboard.html" class="nav-link">← กลับหน้า Dashboard</a>
+      <a href="run_pace_calculator.html" class="nav-link">⏱️ Pace Calculator</a>
+    </div>
+  </div>
+</nav>
 
-<div class="form-group">
-<label>วันที่</label>
-<input type="date" id="date">
-</div>
+<main class="page-wrap">
+  <div class="card form-card">
+    <div class="form-header">
+      <h2>🏃‍♂️ ส่งผลซ้อม</h2>
+      <p>บันทึกผลการวิ่งประจำวันเพื่อให้โค้ชติดตามความก้าวหน้า</p>
+    </div>
 
-<div class="form-group">
-<label>ประเภทการซ้อม / Type</label>
-<select id="type">
-<option value="easy">Easy</option>
-<option value="interval">Interval</option>
-<option value="tempo">Tempo</option>
-<option value="longrun">Long Run</option>
-</select>
-</div>
+    <div class="row">
+      <div class="form-group">
+        <label for="date">วันที่ซ้อม</label>
+        <input type="date" id="date">
+      </div>
 
-<div class="form-group checkbox-group">
-  <label>
-    <input type="checkbox" id="completed">
-    <b style="color: red;">คุณวิ่งจบตามโปรแกรม / completed the program</b>
-  </label>
-</div>
+      <div class="form-group">
+        <label for="type">ประเภทการซ้อม / Type</label>
+        <select id="type">
+          <option value="easy">Easy</option>
+          <option value="interval">Interval</option>
+          <option value="tempo">Tempo</option>
+          <option value="longrun">Long Run</option>
+        </select>
+      </div>
+    </div>
 
-<div class="row">
-<div class="form-group">
-<label>ระยะ (km) (ระยะรวมทั้งหมด / all dist.)</label>
-<input id="distance" placeholder="10.50">
-</div>
+    <div class="checkbox-card">
+      <label>
+        <input type="checkbox" id="completed">
+        <span>คุณวิ่งจบตามโปรแกรม / Completed the program</span>
+      </label>
+    </div>
 
-<div class="form-group">
-<label>เพซเฉลี่ย / avg. pace</label>
-<input id="avg_pace" placeholder="04:30">
-</div>
-</div>
+    <div class="row">
+      <div class="form-group">
+        <label for="distance">ระยะทางรวม (km)</label>
+        <input type="text" id="distance" placeholder="เช่น 10.50">
+      </div>
 
-<div class="form-group effort-box">
-<label>ระดับความเหนื่อย / Exertion level</label>
-<div class="effort-value" id="effortValue">5</div>
-<input type="range" id="slider" min="1" max="10" value="5">
-<div class="levels" id="levels"></div>
-</div>
+      <div class="form-group">
+        <label for="avg_pace">เพซเฉลี่ย / Avg. Pace</label>
+        <input type="text" id="avg_pace" placeholder="เช่น 04:30">
+      </div>
+    </div>
 
-<h2>อัปโหลดรูป / Upload Img</h2>
-<label style="color:indianred;">*** capture รูปจาก application วิ่ง หากมีหลายรูปให้รวมรูปเป็นรูปเดียวก่อน Capture images from the running application; if there are multiple images, merge them into a single image first.</label>
-<input type="file" id="fileInput" accept="image/*">
-<br><br>
-<img id="preview" width="200" style="display:none;">
+    <div class="form-group effort-box">
+      <label for="slider">ระดับความเหนื่อย / Exertion Level (1 - 10)</label>
+      <div class="effort-value" id="effortValue">5</div>
+      <input type="range" id="slider" min="1" max="10" value="5">
+      <div class="levels" id="levels"></div>
+    </div>
 
-<div class="form-group">
-<label>Garmin / Strava Link (ใส่หรือไม่ใส่ก็ได้ / Optional )</label>
-<input id="link">
-</div>
+    <div class="upload-box">
+      <h3>🖼️ อัปโหลดรูปผลการวิ่ง / Upload Image</h3>
+      <div class="upload-note">
+        ⚠️ Capture รูปจากแอปพลิเคชันวิ่ง หากมีหลายรูปให้รวมเป็นรูปเดียวก่อนอัปโหลด (If there are multiple images, merge them into a single image first.)
+      </div>
+      <input type="file" id="fileInput" accept="image/*">
+      <img id="preview" style="display:none;" alt="ตัวอย่างรูปผลการวิ่ง">
+    </div>
 
-<div class="form-group">
-<label>หมายเหตุ / Remark</label>
-<textarea id="note" rows="10" cols="50" placeholder="อธิบายความรู้สึกหรือระบุ avg_pace ใน แต่ละ Laps ของ Interval / Describe your feelings or record the average pace for each interval lap."></textarea>
-</div>
+    <div class="form-group">
+      <label for="link">Garmin / Strava Link (ไม่บังคับ / Optional)</label>
+      <input type="text" id="link" placeholder="https://connect.garmin.com/...">
+    </div>
 
-<button onclick="submitRun()">บันทึก</button>
-<div id="status"></div>
+    <div class="form-group">
+      <label for="note">หมายเหตุ / Remark</label>
+      <textarea id="note" rows="5" placeholder="อธิบายความรู้สึกหรือระบุ avg_pace ในแต่ละ Laps ของ Interval / Describe your feelings or record the average pace for each interval lap."></textarea>
+    </div>
 
-</div>
+    <button class="btn-primary-blue" onclick="submitRun()">💾 บันทึกผลการซ้อม</button>
+    <div id="status"></div>
+  </div>
+</main>
 
 <div id="loadingOverlay" class="loading-overlay" style="display:none;">
   <div class="spinner"></div>
@@ -258,7 +348,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const dateParam = params.get("date");
   const fileInput = document.getElementById("fileInput");
   const preview = document.getElementById("preview");
-  //console.log("dateParam:", dateParam);
 
   if (dateParam) {
     const dateInput = document.getElementById("date");
@@ -351,6 +440,7 @@ const levels=document.getElementById("levels");
 
 for(let i=1;i<=10;i++){
   const b=document.createElement("button");
+  b.type="button";
   b.innerText=i;
   b.className="level-btn";
   b.onclick=()=>setEffort(i);
@@ -387,14 +477,8 @@ window.submitRun = async () => {
   // images
   const file = fileInput.files[0];
   let finalImgLink = imgLinkEdit;
-  //if (!file) return alert("เลือกไฟล์ก่อน");
-
-  /*if (!file.type.startsWith("image/")) {
-    return alert("ต้องเป็นรูปภาพเท่านั้น");
-  }*/
 
   if (!/^\d+(\.\d{1,2})?$/.test(dist)) {
-    //status.innerText = "ระยะไม่ถูกต้อง";
     alert("⚠️ ระบุระยะไม่ถูกต้อง");
     return;
   }
@@ -416,11 +500,6 @@ window.submitRun = async () => {
     });
     const data = await res.json();
 
-    /* if (!res.ok) {
-      console.error(data);
-      return alert("Upload failed");
-    }*/
-
     const imageUrl = data.secure_url || null;
     if(file){
       // upload ใหม่
@@ -428,7 +507,6 @@ window.submitRun = async () => {
     }
     // 🔥 สร้าง id กันซ้ำ
     const docId = currentUser.uid + "_" + date;
-    //console.log(docId);
     
     const ref = doc(db, "runs", docId);
     const existing = await getDoc(ref);
@@ -436,15 +514,13 @@ window.submitRun = async () => {
       const existing = await getDoc(ref);
       
       if (existing.exists()) {
-        alert(`⚠️ วันที่ ${safeDate} คุณส่งผลวิ่งแล้ว`);
+        alert(`⚠️ วันที่ ${date} คุณส่งผลวิ่งแล้ว`);
         return;
       }
     }else if(editId){
       
         const imageUrl = finalImgLink || null;
     }
-
-    
 
     // ✅ ใช้ setDoc แทน addDoc
     await setDoc(ref, {
@@ -461,7 +537,6 @@ window.submitRun = async () => {
       created_at: serverTimestamp() 
     });
 
-    //status.innerText = "สำเร็จ 🎉";
     setTimeout(() => {
         alert("บันทึกสำเร็จ 🎉");
         location.reload();
